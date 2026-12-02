@@ -1,6 +1,6 @@
 /**
  * Passable Appliance Card
- * Version: 2.5.0
+ * Version: 2.6.0
  * GitHub: https://github.com/GBear09/passable-appliance-card
  *
  * Passable design-system universal appliance card for Home Assistant supporting:
@@ -16,7 +16,7 @@
  * SPAN Panel live electrical telemetry.
  */
 
-const CARD_VERSION = "2.5.0";
+const CARD_VERSION = "2.6.0";
 
 const LitElement = Object.getPrototypeOf(
   customElements.get("ha-panel-lovelace") ||
@@ -1531,6 +1531,7 @@ class PassableApplianceCard extends LitElement {
                           class="footer-chip ${on ? "info" : ""}"
                           @click=${(e) => this._toggleEntity(s.u.recirc_switch, e)}
                         >
+                          <ha-ripple></ha-ripple>
                           <ha-icon icon="mdi:refresh" style="--mdc-icon-size:13px;"></ha-icon>
                           <span>${on ? "Stop Recirc" : "HotButton"}</span>
                         </button>
@@ -1543,6 +1544,7 @@ class PassableApplianceCard extends LitElement {
                           class="footer-chip"
                           @click=${(e) => this._openModal(idx, "secondary", e)}
                         >
+                          <ha-ripple></ha-ripple>
                           <ha-icon icon="mdi:coffee-outline" style="--mdc-icon-size:13px;"></ha-icon>
                           <span>K-Cup</span>
                         </button>
@@ -1556,6 +1558,7 @@ class PassableApplianceCard extends LitElement {
                   class="footer-command-link"
                   @click=${(e) => this._openModal(0, "primary", e)}
                 >
+                  <ha-ripple></ha-ripple>
                   Command Center →
                 </button>
               </div>
@@ -1718,6 +1721,7 @@ class PassableApplianceCard extends LitElement {
               @click=${(e) => this._openModal(metrics.priorityIdx, "primary", e)}
               title="Open ${prioritySnap?.u?.title || "Appliance"} Command Center"
             >
+              <ha-ripple></ha-ripple>
               <ha-icon icon="mdi:tune-variant" style="--mdc-icon-size:15px;"></ha-icon>
             </button>
           </div>
@@ -1727,6 +1731,7 @@ class PassableApplianceCard extends LitElement {
           ? html`
               <div class="tile-hairline">
                 <div class="tile-hairline-fill" style="width:${hairlinePct}%; background:${hairlineColor};"></div>
+                <div class="tile-hairline-rest"></div>
               </div>
             `
           : ""}
@@ -1873,6 +1878,7 @@ class PassableApplianceCard extends LitElement {
               @click=${(e) => this._toggleDrawer(String(idx), e)}
               title="Quick telemetry drawer"
             >
+              <ha-ripple></ha-ripple>
               <ha-icon icon="${isSelected ? "mdi:chevron-up" : "mdi:chevron-down"}" style="--mdc-icon-size:14px;"></ha-icon>
             </button>
           </div>
@@ -1881,6 +1887,7 @@ class PassableApplianceCard extends LitElement {
           ? html`
               <div class="tile-hairline">
                 <div class="tile-hairline-fill" style="width:${snap.progressPct}%; background:${snap.tone === "heat" ? "#f97316" : "#0284c7"};"></div>
+                <div class="tile-hairline-rest"></div>
               </div>
             `
           : ""}
@@ -2218,6 +2225,7 @@ class PassableApplianceCard extends LitElement {
           ? html`
               <div class="tile-hairline">
                 <div class="tile-hairline-fill" style="width:${snap.progressPct}%; background:${snap.tone === "heat" ? "#f97316" : "#0284c7"};"></div>
+                <div class="tile-hairline-rest"></div>
               </div>
             `
           : ""}
@@ -2751,12 +2759,14 @@ class PassableApplianceCard extends LitElement {
 
         <div class="stats-row">
           <div class="stat-inline" @click=${() => this._showMoreInfo(u.flow_rate_sensor)}>
+            <ha-ripple></ha-ripple>
             <div class="stat-inline-header"><ha-icon icon="mdi:water-pump"></ha-icon><span>${flow.toFixed(1)} GPM</span></div>
-            <div class="progress-bar-bg"><div style="width:${Math.min(100, (flow / 8) * 100)}%; background:#0284c7;"></div></div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${Math.min(100, (flow / 8) * 100)}%; background:#0284c7;"></div><div class="progress-bar-rest"></div></div>
           </div>
           <div class="stat-inline" @click=${() => this._showMoreInfo(u.gas_usage_sensor)}>
+            <ha-ripple></ha-ripple>
             <div class="stat-inline-header"><ha-icon icon="mdi:fire"></ha-icon><span>${Math.round(gas).toLocaleString()} BTU/h · ${Math.round(modPct)}%</span></div>
-            <div class="progress-bar-bg"><div style="width:${Math.min(100, modPct)}%; background:#f97316;"></div></div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${Math.min(100, modPct)}%; background:#f97316;"></div><div class="progress-bar-rest"></div></div>
           </div>
         </div>
 
@@ -2766,6 +2776,7 @@ class PassableApplianceCard extends LitElement {
             class="recirc-button ${isRecirc ? "active" : ""}"
             @click=${() => this._toggleEntity(u.recirc_switch)}
           >
+            <ha-ripple></ha-ripple>
             <ha-icon icon="mdi:refresh"></ha-icon>
             <span class="button-content">
               <span class="main-label">${isRecirc ? "STOP RECIRCULATION" : "START RECIRCULATION"}</span>
@@ -3110,6 +3121,7 @@ class PassableApplianceCard extends LitElement {
 
           <div class="popup-header">
             <button type="button" class="close-button" @click=${() => this._closeModal()} aria-label="Close" title="Close">
+              <ha-ripple></ha-ripple>
               <ha-icon icon="mdi:close"></ha-icon>
             </button>
             <div class="popup-header-left">
@@ -3158,6 +3170,7 @@ class PassableApplianceCard extends LitElement {
                   class="popup-tab ${this._activeTab === t.id ? "active-tab" : ""}"
                   @click=${() => (this._activeTab = t.id)}
                 >
+                  <ha-ripple></ha-ripple>
                   <ha-icon icon="${t.icon}"></ha-icon>
                   <span>${t.label}</span>
                 </button>
@@ -3577,6 +3590,7 @@ class PassableApplianceCard extends LitElement {
                           this._showToast(`Sent ${formatTitleCase(opt)}`);
                         }}
                       >
+                        <ha-ripple></ha-ripple>
                         <ha-icon icon="${opIcon(opt)}"></ha-icon>
                         <span>${formatTitleCase(opt)}</span>
                       </button>
@@ -3883,11 +3897,11 @@ class PassableApplianceCard extends LitElement {
       }
 
       .toast {
-        position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-14px);
-        background: var(--m3-on-surface); color: var(--m3-surface-low);
-        padding: 8px 16px; border-radius: var(--m3-radius-full); font-size: 12.5px; font-weight: 700;
+        position: fixed; bottom: max(18px, env(safe-area-inset-bottom, 18px)); left: 50%; transform: translateX(-50%) translateY(14px);
+        background: var(--md-sys-color-inverse-surface, #313033); color: var(--md-sys-color-inverse-on-surface, #f4eff4);
+        padding: 10px 16px; border-radius: var(--md-sys-shape-corner-extra-small, 4px); font-size: 13px; font-weight: 600;
         pointer-events: none; opacity: 0; transition: opacity var(--m3-effects-default), transform var(--m3-spatial-fast); z-index: 10005;
-        display: flex; align-items: center; gap: 6px; box-shadow: var(--md-sys-elevation-level3, 0 8px 24px rgba(0,0,0,0.28));
+        display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 32px); box-shadow: var(--md-sys-elevation-level3, 0 8px 24px rgba(0,0,0,0.28));
       }
       .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -4202,12 +4216,15 @@ class PassableApplianceCard extends LitElement {
       }
       .t-mini-label { font-size: 10px; font-weight: 700; color: var(--m3-on-surface-variant); text-transform: uppercase; }
       .t-mini-val { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--m3-on-surface); }
-      .tile-hairline { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--m3-surface-highest); }
-      .tile-hairline-fill { height: 100%; transition: width 0.4s ease; }
+      .tile-hairline { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; display: flex; align-items: center; gap: 4px; background: transparent; }
+      .tile-hairline-fill { height: 100%; border-radius: var(--m3-radius-full); flex-shrink: 0; transition: width 0.4s ease; }
+      .tile-hairline-rest { flex: 1; min-width: 4px; height: 100%; border-radius: var(--m3-radius-full); background: var(--md-sys-color-secondary-container, var(--m3-surface-highest)); position: relative; }
+      .tile-hairline-rest::after { content: ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 4px; height: 4px; border-radius: var(--m3-radius-full); background: var(--m3-primary); }
 
       .app-footer-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 2px; }
       .footer-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
       .footer-chip {
+        position: relative; overflow: hidden;
         display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; min-height: 32px; border-radius: var(--m3-radius-full);
         border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent); background: var(--m3-surface);
         color: var(--m3-on-surface); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
@@ -4216,7 +4233,8 @@ class PassableApplianceCard extends LitElement {
       .footer-chip:active { border-radius: var(--m3-radius-sm); transform: scale(0.95); }
       .footer-chip.info { background: color-mix(in srgb, var(--m3-info) 14%, transparent); border-color: color-mix(in srgb, var(--m3-info) 34%, transparent); color: var(--m3-info); }
       .footer-command-link {
-        background: none; border: none; padding: 6px 8px; border-radius: var(--m3-radius-full);
+        position: relative; overflow: hidden;
+        background: none; border: none; padding: 6px 10px; min-height: 32px; border-radius: var(--m3-radius-full);
         color: var(--m3-primary); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
         transition: background var(--m3-effects-fast), transform var(--m3-spatial-fast);
       }
@@ -4345,26 +4363,31 @@ class PassableApplianceCard extends LitElement {
       @keyframes flow { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
 
       .stats-row { display: flex; gap: 10px; }
-      .stat-inline, .stat-pill-box { flex: 1; background: var(--m3-surface); border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 50%, transparent); border-radius: var(--m3-radius-md); padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+      .stat-inline, .stat-pill-box { position: relative; overflow: hidden; flex: 1; background: var(--m3-surface); border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 50%, transparent); border-radius: var(--m3-radius-md); padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
       .stat-inline-header { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; color: var(--m3-on-surface); }
       .stat-pill-lbl { font-size: 11px; color: var(--m3-on-surface-variant); }
-      .progress-bar-bg { height: 6px; background: var(--m3-surface-highest); border-radius: var(--m3-radius-full); overflow: hidden; }
-      .progress-bar-bg > div { height: 100%; border-radius: var(--m3-radius-full); }
+      .progress-bar-bg { display: flex; align-items: center; gap: 4px; height: 8px; background: transparent; overflow: visible; }
+      .progress-bar-fill { height: 100%; border-radius: var(--m3-radius-full); flex-shrink: 0; transition: width 0.3s ease; }
+      .progress-bar-rest { flex: 1; min-width: 6px; height: 100%; border-radius: var(--m3-radius-full); background: var(--md-sys-color-secondary-container, var(--m3-surface-highest)); position: relative; }
+      .progress-bar-rest::after { content: ""; position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 4px; height: 4px; border-radius: var(--m3-radius-full); background: var(--m3-primary); }
 
-      .controls-container { display: flex; gap: 8px; }
+      .controls-container { display: flex; gap: 2px; }
       .recirc-button {
+        position: relative; overflow: hidden;
         flex: 1; background: var(--m3-primary); color: var(--m3-on-primary); border: none; min-height: 44px;
-        padding: 10px 16px; border-radius: var(--m3-radius-full); font-family: inherit; font-weight: 700; font-size: 13px;
+        padding: 10px 16px; border-radius: var(--m3-radius-full) 8px 8px var(--m3-radius-full); font-family: inherit; font-weight: 700; font-size: 13px;
         cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
         transition: border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast), background var(--m3-effects-fast);
       }
+      .recirc-button:only-child { border-radius: var(--m3-radius-full); }
       .recirc-button:active { border-radius: var(--m3-radius-md); transform: scale(0.97); }
       .recirc-button.active { background: var(--m3-good); }
       .button-content { display: flex; flex-direction: column; align-items: flex-start; }
       .sub-label { font-size: 10.5px; opacity: 0.85; font-weight: 500; }
       .settings-btn {
+        position: relative; overflow: hidden;
         background: var(--m3-surface); border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent); color: var(--m3-on-surface);
-        width: 44px; border-radius: var(--m3-radius-md); cursor: pointer; display: flex; align-items: center; justify-content: center;
+        width: 44px; min-height: 44px; border-radius: 8px var(--m3-radius-full) var(--m3-radius-full) 8px; cursor: pointer; display: flex; align-items: center; justify-content: center;
         transition: border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast), background var(--m3-effects-fast);
       }
       .settings-btn:hover { background: var(--m3-surface-high); }
@@ -4475,20 +4498,23 @@ class PassableApplianceCard extends LitElement {
       .select-wrap.full { flex: 1; width: 100%; }
       .passable-select {
         appearance: none; -webkit-appearance: none;
-        padding: 7px 28px 7px 11px; border-radius: var(--m3-radius-sm);
-        border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
-        background: var(--m3-surface-highest);
+        min-height: 40px; padding: 7px 28px 7px 11px; border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+        border: 1px solid var(--md-sys-color-outline, var(--m3-outline-variant));
+        background: transparent;
         color: var(--m3-on-surface); font-family: inherit; font-size: 12.5px; font-weight: 700;
         cursor: pointer; max-width: 210px; text-overflow: ellipsis;
+        transition: border-color var(--m3-effects-fast), outline-color var(--m3-effects-fast);
       }
+      .passable-select:focus { border-color: var(--m3-primary); outline: 1px solid var(--m3-primary); }
       .select-wrap.full .passable-select { width: 100%; max-width: 100%; }
       .select-chevron { position: absolute; right: 7px; pointer-events: none; color: var(--m3-on-surface-variant); --mdc-icon-size: 16px; }
 
-      .preset-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-      .laundry-cmd-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .preset-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+      .laundry-cmd-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
       .cmd-transport-btn {
+        position: relative; overflow: hidden;
         display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 38px;
-        padding: 8px 10px; border-radius: var(--m3-radius-full); border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
+        padding: 8px 10px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
         background: var(--m3-surface-high); color: var(--m3-on-surface);
         font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
         transition: border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast), background var(--m3-effects-fast);
@@ -4496,19 +4522,22 @@ class PassableApplianceCard extends LitElement {
       .cmd-transport-btn:hover:not(.active) { background: var(--m3-surface-highest); }
       .cmd-transport-btn:active { border-radius: var(--m3-radius-sm); transform: scale(0.95); }
       .cmd-transport-btn ha-icon { --mdc-icon-size: 16px; }
-      .cmd-transport-btn.active { background: var(--m3-primary); border-color: transparent; color: var(--m3-on-primary); }
+      .cmd-transport-btn.active { border-radius: var(--m3-radius-full); background: var(--m3-primary); border-color: transparent; color: var(--m3-on-primary); }
 
-      .popup-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--m3-surface); padding: 4px; border-radius: var(--m3-radius-lg); gap: 4px; }
+      .popup-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: transparent; padding: 0; gap: 2px; }
       .popup-tab {
+        position: relative; overflow: hidden;
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 40px;
-        padding: 7px 6px; border-radius: var(--m3-radius-md); background: transparent; border: none;
+        padding: 7px 6px; border-radius: 6px; background: var(--m3-surface-high); border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 45%, transparent);
         font-family: inherit; color: var(--m3-on-surface-variant); font-size: 11.5px; font-weight: 600; cursor: pointer;
-        transition: border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast), background var(--m3-effects-fast), color var(--m3-effects-fast);
+        transition: border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast), background var(--m3-effects-fast), color var(--m3-effects-fast), border-color var(--m3-effects-fast);
       }
-      .popup-tab:hover:not(.active-tab) { background: var(--m3-state-hover); color: var(--m3-on-surface); }
+      .popup-tab:first-child { border-start-start-radius: var(--m3-radius-full); border-end-start-radius: var(--m3-radius-full); }
+      .popup-tab:last-child { border-start-end-radius: var(--m3-radius-full); border-end-end-radius: var(--m3-radius-full); }
+      .popup-tab:hover:not(.active-tab) { background: var(--m3-surface-highest); color: var(--m3-on-surface); }
       .popup-tab:active { border-radius: var(--m3-radius-sm); transform: scale(0.96); }
       .popup-tab ha-icon { --mdc-icon-size: 16px; }
-      .popup-tab.active-tab { background: var(--m3-primary); color: var(--m3-on-primary); font-weight: 700; box-shadow: var(--md-sys-elevation-level1, 0 2px 6px rgba(0, 0, 0, 0.2)); }
+      .popup-tab.active-tab { border-radius: var(--m3-radius-full); background: var(--m3-primary); border-color: var(--m3-primary); color: var(--m3-on-primary); font-weight: 700; box-shadow: var(--md-sys-elevation-level1, 0 2px 6px rgba(0, 0, 0, 0.2)); }
 
       .modal-scroll-area { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; max-height: 64vh; display: flex; flex-direction: column; gap: 10px; padding-right: 3px; }
       .thin-scroll::-webkit-scrollbar { width: 5px; }
@@ -4522,6 +4551,7 @@ class PassableApplianceCard extends LitElement {
       .passable-section-title { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--m3-on-surface-variant); }
       .temp-dial-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 12px; }
       .temp-stepper-btn {
+        position: relative; overflow: hidden;
         width: 44px; height: 44px; border-radius: var(--m3-radius-full); border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
         background: var(--m3-surface-highest); color: var(--m3-on-surface); cursor: pointer; display: flex; align-items: center; justify-content: center;
         transition: border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast), background var(--m3-effects-fast), border-color var(--m3-effects-fast);
@@ -4532,22 +4562,65 @@ class PassableApplianceCard extends LitElement {
       .temp-main-number { font-family: var(--ha-font-family-heading, var(--font-family, inherit)); font-size: 2.5rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--m3-on-surface); }
       .temp-main-caption { font-size: 11px; font-weight: 700; color: var(--m3-on-surface-variant); text-transform: uppercase; }
 
-      .chip-select-row { display: flex; flex-wrap: wrap; gap: 6px; }
+      .chip-select-row { display: flex; flex-wrap: wrap; gap: 4px; }
       .opt-chip {
-        flex: 1; min-width: 72px; min-height: 34px; padding: 7px 10px; border-radius: var(--m3-radius-full); border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
+        position: relative; overflow: hidden;
+        flex: 1; min-width: 72px; min-height: 36px; padding: 7px 10px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
         background: var(--m3-surface-high); color: var(--m3-on-surface); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
         transition: border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast), background var(--m3-effects-fast), color var(--m3-effects-fast);
       }
       .opt-chip:hover:not(.active) { background: var(--m3-surface-highest); }
       .opt-chip:active { border-radius: var(--m3-radius-sm); transform: scale(0.95); }
-      .opt-chip.active { background: var(--m3-primary); border-color: transparent; color: var(--m3-on-primary); font-weight: 700; }
+      .opt-chip.active { border-radius: var(--m3-radius-full); background: var(--m3-primary); border-color: transparent; color: var(--m3-on-primary); font-weight: 700; }
       .drawer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: var(--m3-radius-md); background: var(--m3-surface-high); border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 50%, transparent); font-size: 12.5px; color: var(--m3-on-surface); }
       .switch-pill {
-        border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent); padding: 5px 13px; min-height: 30px; border-radius: var(--m3-radius-full); font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; background: var(--m3-surface-highest); color: var(--m3-on-surface-variant);
-        transition: border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast), background var(--m3-effects-fast), color var(--m3-effects-fast);
+        position: relative;
+        width: 52px;
+        height: 32px;
+        padding: 0;
+        border: 2px solid var(--md-sys-color-outline, var(--m3-outline-variant));
+        border-radius: var(--m3-radius-full);
+        background: var(--m3-surface-highest);
+        font-size: 0;
+        line-height: 0;
+        color: transparent;
+        cursor: pointer;
+        flex-shrink: 0;
+        overflow: hidden;
+        transition: background var(--m3-effects-fast), border-color var(--m3-effects-fast);
       }
-      .switch-pill:active { border-radius: var(--m3-radius-sm); transform: scale(0.95); }
-      .switch-pill.active { background: var(--m3-primary); border-color: transparent; color: var(--m3-on-primary); }
+      .switch-pill::after {
+        content: "";
+        position: absolute;
+        left: 6px;
+        top: 50%;
+        width: 16px;
+        height: 16px;
+        border-radius: var(--m3-radius-full);
+        background: var(--md-sys-color-outline, var(--m3-on-surface-variant));
+        transform: translateY(-50%);
+        transition: left var(--m3-spatial-fast), width var(--m3-spatial-fast), height var(--m3-spatial-fast), background var(--m3-effects-fast);
+      }
+      .switch-pill:active::after {
+        width: 28px;
+        height: 28px;
+        left: 2px;
+      }
+      .switch-pill.active {
+        background: var(--m3-primary);
+        border-color: var(--m3-primary);
+      }
+      .switch-pill.active::after {
+        width: 24px;
+        height: 24px;
+        left: 22px;
+        background: var(--m3-on-primary);
+      }
+      .switch-pill.active:active::after {
+        width: 28px;
+        height: 28px;
+        left: 18px;
+      }
 
       .tone-good { color: var(--m3-good); }
       .tone-warn { color: var(--m3-warn); }
@@ -4842,7 +4915,8 @@ class PassableApplianceCardEditor extends LitElement {
       .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .field-col { display: flex; flex-direction: column; gap: 4px; }
       .field-label { font-size: 12px; font-weight: 600; color: var(--m3-on-surface-variant); }
-      .input-select { padding: 9px 10px; border-radius: var(--m3-radius-sm); border: 1px solid var(--m3-outline-variant); background: var(--m3-surface-highest); color: var(--m3-on-surface); font-family: inherit; width: 100%; box-sizing: border-box; }
+      .input-select { min-height: 44px; padding: 8px 10px; border-radius: var(--md-sys-shape-corner-extra-small, 4px); border: 1px solid var(--md-sys-color-outline, var(--m3-outline-variant)); background: transparent; color: var(--m3-on-surface); font-family: inherit; width: 100%; box-sizing: border-box; transition: border-color var(--m3-effects-fast), outline-color var(--m3-effects-fast); }
+      .input-select:focus { border-color: var(--m3-primary); outline: 1px solid var(--m3-primary); }
       .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; color: var(--m3-on-surface); }
       .hub-row { display: grid; grid-template-columns: 1fr 1fr 36px; gap: 6px; align-items: center; }
       .btn-add {
