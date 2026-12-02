@@ -5,6 +5,15 @@ All notable changes to **Passable Appliance Card** will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-12-01
+
+### Changed
+- **Material 3 Expressive (M3E) Design Overhaul**:
+  - Added full `--m3-*` Material 3 Expressive surface, accent, shape, spring motion, state-layer, and focus-ring token system in `:host` while preserving all graphical SVG appliance chassis and Café copper cuff details.
+  - Upgraded `ha-card`, summary strip, unit tiles, inline drawer rows, telemetry cards, and modal sections to M3 surface container hierarchy (`--m3-surface-low` / `--m3-surface` / `--m3-surface-high` / `--m3-surface-highest`) and `color-mix()` semantic accents, replacing `#fff` fallbacks.
+  - Moved the Command Center modal `.close-button` (`40×40px` circle) to the leading left side of `.popup-header`, unified the dialog/sheet surface (`--m3-surface-high`, `28px` radius, `--md-sys-elevation-level3`, no border), replaced hardcoded `backdrop-filter: blur(3px)` with `--ha-dialog-scrim-backdrop-filter`, and added missing `@keyframes ha-popup-*` and `.closing` rules so `_closeModal()` animates cleanly on desktop and mobile (`28px 28px 0 0` bottom sheet with `32×4px` drag handle).
+  - Added expressive `:active` corner-radius morphing and spring transitions across buttons, pills, chips, tabs, steppers, and selects, upgraded `28–30px` icon buttons to `34–36px`, added `getGridOptions()`, `:focus-visible` focus rings, `@media (prefers-reduced-motion: reduce)`, and M3 token styling in the Visual Editor.
+
 ## [2.3.1] - 2026-11-26
 
 ### Fixed
