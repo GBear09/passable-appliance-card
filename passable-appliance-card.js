@@ -16,7 +16,7 @@
  * SPAN Panel live electrical telemetry.
  */
 
-const CARD_VERSION = "2.6.1";
+const CARD_VERSION = "2.7.0";
 
 const LitElement = Object.getPrototypeOf(
   customElements.get("ha-panel-lovelace") ||
@@ -123,6 +123,7 @@ class PassableApplianceCard extends LitElement {
     return {
       title: "Home Appliances",
       display_mode: "summary",
+      detail_mode: "expand",
       layout: "compact",
       show_header: false,
       auto_discover_span: true,
@@ -187,8 +188,10 @@ class PassableApplianceCard extends LitElement {
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
     const prevDrawerDefault = this.config?.default_expanded_drawer;
+    const prevDetailMode = this.config?.detail_mode;
     const rawMode = String(config.display_mode || "full").toLowerCase();
     const displayMode = rawMode === "summary" ? "summary" : "full";
+    const detailMode = String(config.detail_mode || "expand").toLowerCase() === "popup" ? "popup" : "expand";
     const validLayouts = ["compact", "strip", "active", "tiles", "rows", "hero", "rings"];
     const rawLayout = String(config.layout || "").toLowerCase();
     let layout;
@@ -204,6 +207,7 @@ class PassableApplianceCard extends LitElement {
     this.config = {
       ...config,
       display_mode: displayMode,
+      detail_mode: detailMode,
       layout,
       show_header:
         config.show_header !== undefined
@@ -219,7 +223,9 @@ class PassableApplianceCard extends LitElement {
           : defaultStrips,
       auto_discover_span: config.auto_discover_span !== false,
     };
-    if (config.default_expanded_drawer !== prevDrawerDefault) {
+    if (detailMode === "popup") {
+      this._drawerMode = null;
+    } else if (config.default_expanded_drawer !== prevDrawerDefault || prevDetailMode === "popup") {
       this._drawerMode = config.default_expanded_drawer ? String(config.default_expanded_drawer) : null;
     }
     this._resolvedUnitsCache = null;
@@ -1421,6 +1427,12 @@ class PassableApplianceCard extends LitElement {
   }
 
   _toggleDrawer(mode, ev = null) {
+    if (this.config?.detail_mode === "popup" && this.config?.display_mode === "summary") {
+      const parsed = Number(mode);
+      const unitIdx = mode !== null && mode !== "" && Number.isInteger(parsed) ? parsed : 0;
+      this._openModal(unitIdx, "primary", ev);
+      return;
+    }
     if (ev) ev.stopPropagation();
     this._fireHaptic("light");
     const key = mode === null ? null : String(mode);
@@ -2004,7 +2016,7 @@ class PassableApplianceCard extends LitElement {
   }
 
   _renderInlineDrawer(snaps, metrics) {
-    if (!this._drawerMode) return "";
+    if (this.config?.detail_mode === "popup" || !this._drawerMode) return "";
 
     if (this._drawerMode === "all") {
       const indexed = snaps.map((snap, idx) => ({ snap, idx })).filter(({ snap }) => {
@@ -4755,6 +4767,7 @@ class PassableApplianceCardEditor extends LitElement {
     if (!this.hass || !this.config) return html``;
     const c = this.config;
     const displayMode = c.display_mode === "summary" ? "summary" : "full";
+    const detailMode = c.detail_mode === "popup" ? "popup" : "expand";
     const rawLayout = String(c.layout || "").toLowerCase();
     const layout = rawLayout === "hero"
       ? "rows"
@@ -4808,6 +4821,18 @@ class PassableApplianceCardEditor extends LitElement {
                   <option value="rings">Circular Progress Rings (All Appliances)</option>
                 </select>
               </div>
+            </div>
+
+            <div class="field-col">
+              <label class="field-label">Item Click Behavior</label>
+              <select
+                class="input-select"
+                .value=${detailMode}
+                @change=${(e) => this._updateField("detail_mode", e.target.value)}
+              >
+                <option value="expand">Expand Inline (Best for Phones)</option>
+                <option value="popup">Open Popup (Best for Wall Dashboards)</option>
+              </select>
             </div>
 
             <div class="field-col">
