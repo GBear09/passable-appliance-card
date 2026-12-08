@@ -5,21 +5,26 @@ All notable changes to **Passable Appliance Card** will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.0] - 2026-12-07
+
+### Changed
+- **detail_mode-Aware Alert Chips (`alert_layout`)**: Added `alert_layout` (`auto` | `strip` | `compact` | `badge`) to individual appliance unit tiles and hero summary header, preventing mid-column chip wrapping and locking height in `popup` mode.
+
 ## [2.5.0] - 2026-12-01
 
 ### Changed
 - **Material 3 Expressive (M3E) Design Overhaul**:
-  - Added full `--m3-*` Material 3 Expressive surface, accent, shape, spring motion, state-layer, and focus-ring token system in `:host` while preserving all graphical SVG appliance chassis and Café copper cuff details.
+  - Added full `--m3-*` Material 3 Expressive surface, accent, shape, spring motion, state-layer, and focus-ring token system in `:host` while preserving all graphical SVG appliance chassis and CafÃ© copper cuff details.
   - Upgraded `ha-card`, summary strip, unit tiles, inline drawer rows, telemetry cards, and modal sections to M3 surface container hierarchy (`--m3-surface-low` / `--m3-surface` / `--m3-surface-high` / `--m3-surface-highest`) and `color-mix()` semantic accents, replacing `#fff` fallbacks.
-  - Moved the Command Center modal `.close-button` (`40×40px` circle) to the leading left side of `.popup-header`, unified the dialog/sheet surface (`--m3-surface-high`, `28px` radius, `--md-sys-elevation-level3`, no border), replaced hardcoded `backdrop-filter: blur(3px)` with `--ha-dialog-scrim-backdrop-filter`, and added missing `@keyframes ha-popup-*` and `.closing` rules so `_closeModal()` animates cleanly on desktop and mobile (`28px 28px 0 0` bottom sheet with `32×4px` drag handle).
-  - Added expressive `:active` corner-radius morphing and spring transitions across buttons, pills, chips, tabs, steppers, and selects, upgraded `28–30px` icon buttons to `34–36px`, added `getGridOptions()`, `:focus-visible` focus rings, `@media (prefers-reduced-motion: reduce)`, and M3 token styling in the Visual Editor.
+  - Moved the Command Center modal `.close-button` (`40Ã—40px` circle) to the leading left side of `.popup-header`, unified the dialog/sheet surface (`--m3-surface-high`, `28px` radius, `--md-sys-elevation-level3`, no border), replaced hardcoded `backdrop-filter: blur(3px)` with `--ha-dialog-scrim-backdrop-filter`, and added missing `@keyframes ha-popup-*` and `.closing` rules so `_closeModal()` animates cleanly on desktop and mobile (`28px 28px 0 0` bottom sheet with `32Ã—4px` drag handle).
+  - Added expressive `:active` corner-radius morphing and spring transitions across buttons, pills, chips, tabs, steppers, and selects, upgraded `28â€“30px` icon buttons to `34â€“36px`, added `getGridOptions()`, `:focus-visible` focus rings, `@media (prefers-reduced-motion: reduce)`, and M3 token styling in the Visual Editor.
 
 ## [2.3.1] - 2026-11-26
 
 ### Fixed
-- **Freezer, Oven & K-Cup Setpoint Accuracy**: Fixed `_getTargetTemp()` rejecting `0°F` and negative freezer setpoints (`-6°F` to `0°F`), added dedicated `_getFridgeSetpoints()` (falling back cleanly to `sensor.*_temperature_setting_freezer`/`fridge`), and fixed `"Off"` ovens (`attributes.temperature = 0`) and idle Keurig K-Cup dispensers showing phantom `170°` / `90°` setpoints.
-- **Additional Parameter Consistency Fixes**: Fixed missing burner labels (`Element undefined`) when dashboard YAML omits `label`, displayed active oven setpoints alongside cavity temps on the main range doors & LCD, fixed summary `rings` mode oven selection, surfaced active Navien `RECIRCULATING` chip + `timer.water_heater_recirc_cooldown` + `sensor.water_heater_power`, initialized Smart Hose manual runtime from `manual_preset_runtime`, and removed fake `"35° / 0°"` unavailable fallback.
-- **Induction Cooktop Geometry & SyncBridge**: Rebuilt the Café `CHS950P2M1S1` stovetop as a proportional `<svg viewBox="0 0 360 224">` eliminating overlapping burners and aligning symmetric `SyncBurners` bridge lines cleanly tangent to the left elements, plus upgraded the 6-knob oven control bezel with live status readout.
+- **Freezer, Oven & K-Cup Setpoint Accuracy**: Fixed `_getTargetTemp()` rejecting `0Â°F` and negative freezer setpoints (`-6Â°F` to `0Â°F`), added dedicated `_getFridgeSetpoints()` (falling back cleanly to `sensor.*_temperature_setting_freezer`/`fridge`), and fixed `"Off"` ovens (`attributes.temperature = 0`) and idle Keurig K-Cup dispensers showing phantom `170Â°` / `90Â°` setpoints.
+- **Additional Parameter Consistency Fixes**: Fixed missing burner labels (`Element undefined`) when dashboard YAML omits `label`, displayed active oven setpoints alongside cavity temps on the main range doors & LCD, fixed summary `rings` mode oven selection, surfaced active Navien `RECIRCULATING` chip + `timer.water_heater_recirc_cooldown` + `sensor.water_heater_power`, initialized Smart Hose manual runtime from `manual_preset_runtime`, and removed fake `"35Â° / 0Â°"` unavailable fallback.
+- **Induction Cooktop Geometry & SyncBridge**: Rebuilt the CafÃ© `CHS950P2M1S1` stovetop as a proportional `<svg viewBox="0 0 360 224">` eliminating overlapping burners and aligning symmetric `SyncBurners` bridge lines cleanly tangent to the left elements, plus upgraded the 6-knob oven control bezel with live status readout.
 
 ### Changed
 - **Passable Dropdown Controls**: Replaced cluttered pill rows with unified Passable dropdown selectors (`.passable-select-row`) for Oven Modes, Smart Hose Modes, Sound/Tone settings, and Multi-Appliance Hub switching, alongside 3-column quick temp presets and icon transport buttons for LG ThinQ Laundry.

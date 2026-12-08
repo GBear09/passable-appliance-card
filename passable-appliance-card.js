@@ -4,8 +4,8 @@
  * GitHub: https://github.com/GBear09/passable-appliance-card
  *
  * Passable design-system universal appliance card for Home Assistant supporting:
- *  1. Café CYE22TP2MIS1 French-Door Refrigerator & Keurig K-Cup Dispenser
- *  2. Café CHS950P2M1S1 Induction Range & Double Convection Oven
+ *  1. CafÃ© CYE22TP2MIS1 French-Door Refrigerator & Keurig K-Cup Dispenser
+ *  2. CafÃ© CHS950P2M1S1 Induction Range & Double Convection Oven
  *  3. LG ThinQ F3L2CYU__ Washer & RV13B6BSD Dryer Laundry Center
  *  4. Navien NPE-240A2 Condensing Tankless Water Heater & HotButton Recirculation
  *  5. Orbit B-hyve HT25-0000 Smart Hose Timer
@@ -16,7 +16,7 @@
  * SPAN Panel live electrical telemetry.
  */
 
-const CARD_VERSION = "2.7.0";
+const CARD_VERSION = "2.8.0";
 
 const LitElement = Object.getPrototypeOf(
   customElements.get("ha-panel-lovelace") ||
@@ -192,6 +192,8 @@ class PassableApplianceCard extends LitElement {
     const rawMode = String(config.display_mode || "full").toLowerCase();
     const displayMode = rawMode === "summary" ? "summary" : "full";
     const detailMode = String(config.detail_mode || "expand").toLowerCase() === "popup" ? "popup" : "expand";
+    const rawAlertLayout = String(config.alert_layout || "auto").toLowerCase();
+    const alertLayout = ["auto", "strip", "compact", "badge"].includes(rawAlertLayout) ? rawAlertLayout : "auto";
     const validLayouts = ["compact", "strip", "active", "tiles", "rows", "hero", "rings"];
     const rawLayout = String(config.layout || "").toLowerCase();
     let layout;
@@ -208,6 +210,7 @@ class PassableApplianceCard extends LitElement {
       ...config,
       display_mode: displayMode,
       detail_mode: detailMode,
+      alert_layout: alertLayout,
       layout,
       show_header:
         config.show_header !== undefined
@@ -1128,20 +1131,20 @@ class PassableApplianceCard extends LitElement {
         span,
         tone,
         isActive: isHeating || doorInfo.isAnyOpen,
-        primaryVal: fTemp !== null ? `${Math.round(fTemp)}° / ${zTemp !== null ? Math.round(zTemp) : "--"}°` : "--° / --°",
-        primarySub: `Set ${Math.round(fSet)}° / ${Math.round(zSet)}°`,
+        primaryVal: fTemp !== null ? `${Math.round(fTemp)}Â° / ${zTemp !== null ? Math.round(zTemp) : "--"}Â°` : "--Â° / --Â°",
+        primarySub: `Set ${Math.round(fSet)}Â° / ${Math.round(zSet)}Â°`,
         statusSub: doorInfo.isAnyOpen
           ? doorInfo.label
           : isHeating
           ? "K-Cup Heating"
-          : `Filter ${filterInfo.label}${iceBucket && iceBucket !== "unavailable" ? ` • Ice ${iceBucket}` : ""}`,
+          : `Filter ${filterInfo.label}${iceBucket && iceBucket !== "unavailable" ? ` â€¢ Ice ${iceBucket}` : ""}`,
         chips: [
           ...(doorInfo.isAnyOpen ? [{ label: doorInfo.label, cls: "warning" }] : []),
           ...(isHeating ? [{ label: "K-Cup Hot", cls: "heat" }] : []),
           ...(hwFault ? [{ label: "Hot Water Fault", cls: "danger" }] : []),
         ],
         ringA: filterInfo.pct !== null ? { pct: filterInfo.pct, val: `${Math.round(filterInfo.pct)}%`, lbl: "Filter", color: filterInfo.pct <= 15 ? "#f59e0b" : "#16a34a" } : null,
-        ringB: fTemp !== null ? { pct: 75, val: `${Math.round(fTemp)}°`, lbl: "Fridge", color: "#0284c7" } : null,
+        ringB: fTemp !== null ? { pct: 75, val: `${Math.round(fTemp)}Â°`, lbl: "Fridge", color: "#0284c7" } : null,
         progressPct: null,
       };
     }
@@ -1165,11 +1168,11 @@ class PassableApplianceCard extends LitElement {
       let primaryVal = "Idle";
       let primarySub = "Ready";
       if (uOn && uRaw !== null) {
-        primaryVal = `${Math.round(uRaw)}°F`;
-        primarySub = uTarget ? `Upper Set ${Math.round(uTarget)}°` : uState;
+        primaryVal = `${Math.round(uRaw)}Â°F`;
+        primarySub = uTarget ? `Upper Set ${Math.round(uTarget)}Â°` : uState;
       } else if (lOn && lRaw !== null) {
-        primaryVal = `${Math.round(lRaw)}°F`;
-        primarySub = lTarget ? `Lower Set ${Math.round(lTarget)}°` : lState;
+        primaryVal = `${Math.round(lRaw)}Â°F`;
+        primarySub = lTarget ? `Lower Set ${Math.round(lTarget)}Â°` : lState;
       } else if (activeBurners.length > 0) {
         primaryVal = `${activeBurners.length} On`;
         primarySub = span.powerText || "Cooktop";
@@ -1196,10 +1199,10 @@ class PassableApplianceCard extends LitElement {
         primarySub,
         statusSub: anyActive
           ? `${uOn ? "Upper " : ""}${lOn ? "Lower " : ""}${activeBurners.length > 0 ? `${activeBurners.length} Burners` : ""}`.trim()
-          : `All Elements Off${activeOvenRaw !== null && activeOvenRaw > 120 ? ` • Warm ${Math.round(activeOvenRaw)}°` : ""}`,
+          : `All Elements Off${activeOvenRaw !== null && activeOvenRaw > 120 ? ` â€¢ Warm ${Math.round(activeOvenRaw)}Â°` : ""}`,
         chips,
         ringA: { pct: activeBurners.length * 20, val: `${activeBurners.length}/5`, lbl: "Burners", color: "#f97316" },
-        ringB: activeOvenRaw !== null ? { pct: Math.min(100, (activeOvenRaw / 500) * 100), val: `${Math.round(activeOvenRaw)}°`, lbl: ringLabel, color: uOn || lOn ? "#ef4444" : "#94a3b8" } : null,
+        ringB: activeOvenRaw !== null ? { pct: Math.min(100, (activeOvenRaw / 500) * 100), val: `${Math.round(activeOvenRaw)}Â°`, lbl: ringLabel, color: uOn || lOn ? "#ef4444" : "#94a3b8" } : null,
         progressPct: null,
       };
     }
@@ -1232,7 +1235,7 @@ class PassableApplianceCard extends LitElement {
         primaryVal: wOn && wTime.countdown ? wTime.countdown : dOn && dTime.countdown ? dTime.countdown : "Idle",
         primarySub: wOn ? `Washer ${wTime.eta}` : dOn ? `Dryer ${dTime.eta}` : !isNaN(cycles) ? `${cycles} Cycles` : "Ready",
         statusSub: wOn
-          ? `Washer: ${formatTitleCase(wStatus)}${dOn ? ` · Dryer: ${formatTitleCase(dStatus)}` : ""}`
+          ? `Washer: ${formatTitleCase(wStatus)}${dOn ? ` Â· Dryer: ${formatTitleCase(dStatus)}` : ""}`
           : dOn
           ? `Dryer: ${formatTitleCase(dStatus)}`
           : `Washer & Dryer Ready`,
@@ -1263,14 +1266,14 @@ class PassableApplianceCard extends LitElement {
         span,
         tone: hasErr ? "danger" : active ? "heat" : "idle",
         isActive: active,
-        primaryVal: `${Math.round(setTemp)}°F`,
-        primarySub: !isNaN(outTemp) ? `Out ${Math.round(outTemp)}°` : `${flow.toFixed(1)} GPM`,
+        primaryVal: `${Math.round(setTemp)}Â°F`,
+        primarySub: !isNaN(outTemp) ? `Out ${Math.round(outTemp)}Â°` : `${flow.toFixed(1)} GPM`,
         statusSub: hasErr
           ? `Fault Code ${errCode}`
           : isRecirc
           ? "HotButton Recirculating"
           : flow > 0
-          ? `Flowing ${flow.toFixed(1)} GPM • ${Math.round(modPct)}%`
+          ? `Flowing ${flow.toFixed(1)} GPM â€¢ ${Math.round(modPct)}%`
           : `Last Recirc ${formatRelativeTime(this._getEntity(u.recirc_last_run).state)}`,
         chips: [
           ...(hasErr ? [{ label: `Code ${errCode}`, cls: "danger" }] : []),
@@ -1303,7 +1306,7 @@ class PassableApplianceCard extends LitElement {
       statusSub: isOpen
         ? `Watering now`
         : histObj.state && histObj.state !== "unavailable"
-        ? `Last: ${formatShortDate(histObj.state)}${lastMin ? ` · ${lastMin}` : ""}${lastGal ? ` · ${lastGal}` : ""}`
+        ? `Last: ${formatShortDate(histObj.state)}${lastMin ? ` Â· ${lastMin}` : ""}${lastGal ? ` Â· ${lastGal}` : ""}`
         : "Standby",
       chips: [
         ...(fault ? [{ label: "Fault", cls: "danger" }] : []),
@@ -1470,9 +1473,9 @@ class PassableApplianceCard extends LitElement {
         : "idle";
     const summaryLabel =
       metrics.warnSnaps.length > 0
-        ? `${metrics.warnSnaps.length} Attention · ${metrics.warnSnaps[0].u.title}`
+        ? `${metrics.warnSnaps.length} Attention Â· ${metrics.warnSnaps[0].u.title}`
         : metrics.activeSnaps.length > 0
-        ? `${metrics.activeSnaps.length} Active · ${metrics.activeSnaps.map((s) => s.u.title).slice(0, 2).join(", ")}`
+        ? `${metrics.activeSnaps.length} Active Â· ${metrics.activeSnaps.map((s) => s.u.title).slice(0, 2).join(", ")}`
         : snaps.length > 1
         ? `All ${snaps.length} Appliances Nominal`
         : snaps[0].statusSub;
@@ -1491,7 +1494,7 @@ class PassableApplianceCard extends LitElement {
                   <span class="summary-status-label">${summaryLabel}</span>
                   ${metrics.totalWatts >= 10
                     ? html`
-                        <span class="summary-sep">•</span>
+                        <span class="summary-sep">â€¢</span>
                         <span class="summary-meta-pill">
                           ${metrics.totalWatts >= 1000 ? `${(metrics.totalWatts / 1000).toFixed(2)} kW` : `${Math.round(metrics.totalWatts)} W`}
                         </span>
@@ -1571,7 +1574,7 @@ class PassableApplianceCard extends LitElement {
                   @click=${(e) => this._openModal(0, "primary", e)}
                 >
                   <ha-ripple></ha-ripple>
-                  Command Center →
+                  Command Center â†’
                 </button>
               </div>
             `
@@ -1606,22 +1609,29 @@ class PassableApplianceCard extends LitElement {
       metrics.activeSnaps[0]?.chips?.[0] ||
       snaps.find((s) => s.chips.length > 0)?.chips?.[0] ||
       null;
+    const alertMode = String(this.config?.alert_layout || "auto").toLowerCase();
+    const alertLayout = ["strip", "compact", "badge"].includes(alertMode)
+      ? alertMode
+      : (this.config?.detail_mode === "popup" ? "compact" : "strip");
     if (chipCandidate) {
-      priorityChip = html`<span class="zone-inline-chip ${chipCandidate.cls}">${chipCandidate.label}</span>`;
+      priorityChip = html`<span class="zone-inline-chip ${chipCandidate.cls} compact-inline">${chipCandidate.label}</span>`;
     }
+    const heroAlertBadge = chipCandidate && ["danger", "warning", "heat"].includes(chipCandidate.cls)
+      ? html`<span class="icon-corner-badge ${chipCandidate.cls === "danger" ? "danger" : "warning"} ${alertLayout === "badge" ? "" : "narrow-fallback"}" title="${chipCandidate.label}">!</span>`
+      : "";
 
     const fridgeSnap = snaps.find((s) => s.u.appliance_type === "refrigerator");
     let statusText = `All ${snaps.length} nominal`;
     if (metrics.warnSnaps.length > 0) {
       const w0 = metrics.warnSnaps[0];
-      statusText = `${w0.u.title} · ${w0.statusSub}`;
+      statusText = `${w0.u.title} Â· ${w0.statusSub}`;
     } else if (metrics.activeSnaps.length === 1) {
       const a0 = metrics.activeSnaps[0];
-      statusText = `${a0.u.title} · ${a0.statusSub}`;
+      statusText = `${a0.u.title} Â· ${a0.statusSub}`;
     } else if (metrics.activeSnaps.length > 1) {
-      statusText = `${metrics.activeSnaps.length} active · ${metrics.activeSnaps.map((s) => s.u.title).slice(0, 2).join(", ")}`;
+      statusText = `${metrics.activeSnaps.length} active Â· ${metrics.activeSnaps.map((s) => s.u.title).slice(0, 2).join(", ")}`;
     } else if (fridgeSnap && !fridgeSnap.primaryVal.startsWith("--")) {
-      statusText = `All nominal · ${fridgeSnap.primaryVal}`;
+      statusText = `All nominal Â· ${fridgeSnap.primaryVal}`;
     }
 
     const laundrySnap = metrics.activeSnaps.find((s) => s.u.appliance_type === "laundry" && s.primaryVal !== "Idle");
@@ -1683,15 +1693,16 @@ class PassableApplianceCard extends LitElement {
           <div class="hero-zone-identity">
             <div class="device-icon-wrap ${tileCls}">
               <ha-icon icon="${heroIcon}" style="--mdc-icon-size:21px;"></ha-icon>
+              ${heroAlertBadge}
             </div>
             <div class="hero-zone-title-wrap">
               <div class="hero-zone-title-row">
                 <h3 class="hero-zone-title">${this.config?.title || "Home Appliances"}</h3>
-                ${priorityChip}
+                ${alertLayout !== "badge" ? priorityChip : ""}
               </div>
               <div class="hero-zone-subtitle">
                 <span class="sub-truncate">${statusText}</span>
-                <span class="summary-sep">•</span>
+                <span class="summary-sep">â€¢</span>
                 <button
                   type="button"
                   class="hero-inline-expand-btn ${isDrawerOpen ? "open" : ""}"
@@ -1785,11 +1796,11 @@ class PassableApplianceCard extends LitElement {
             @click=${(e) => this._toggleDrawer("all", e)}
             title="${isDrawerOpen ? "Collapse appliances" : "Expand all appliances"}"
           >
-            ${pillLabel} ${isDrawerOpen ? "▴" : "▾"}
+            ${pillLabel} ${isDrawerOpen ? "â–´" : "â–¾"}
           </button>
           ${metrics.totalWatts >= 50
             ? html`
-                <span class="summary-sep">•</span>
+                <span class="summary-sep">â€¢</span>
                 <span class="summary-meta-pill">
                   ${metrics.totalWatts >= 1000 ? `${(metrics.totalWatts / 1000).toFixed(2)} kW` : `${Math.round(metrics.totalWatts)} W`}
                 </span>
@@ -1845,7 +1856,7 @@ class PassableApplianceCard extends LitElement {
         @click=${(e) => this._toggleDrawer("all", e)}
         title="Tap to expand all appliances"
       >
-        <span>All ${snaps.length} appliances nominal${metrics.totalWatts >= 50 ? ` · ${Math.round(metrics.totalWatts)} W` : ""} — tap to expand</span>
+        <span>All ${snaps.length} appliances nominal${metrics.totalWatts >= 50 ? ` Â· ${Math.round(metrics.totalWatts)} W` : ""} â€” tap to expand</span>
         <ha-icon icon="${this._drawerMode === "all" ? "mdi:chevron-up" : "mdi:chevron-down"}" style="--mdc-icon-size:15px;"></ha-icon>
       </div>
     `;
@@ -2086,7 +2097,7 @@ class PassableApplianceCard extends LitElement {
                             ${snap.chips[0] ? html`<span class="zone-inline-chip ${snap.chips[0].cls}">${snap.chips[0].label}</span>` : ""}
                           </div>
                           <div class="drawer-dev-sub">
-                            ${snap.primaryVal} · ${snap.statusSub}${snap.span.powerText ? ` · ${snap.span.powerText}` : ""}
+                            ${snap.primaryVal} Â· ${snap.statusSub}${snap.span.powerText ? ` Â· ${snap.span.powerText}` : ""}
                           </div>
                         </div>
                       </div>
@@ -2122,7 +2133,7 @@ class PassableApplianceCard extends LitElement {
             </div>
             <div>
               <div class="drawer-title">${snap.u.title}</div>
-              <div class="drawer-sub">${snap.primaryVal} · ${snap.primarySub}</div>
+              <div class="drawer-sub">${snap.primaryVal} Â· ${snap.primarySub}</div>
             </div>
           </div>
           <div class="drawer-actions">
@@ -2134,7 +2145,7 @@ class PassableApplianceCard extends LitElement {
                     @click=${() => (this._drawerMode = "all")}
                     title="Back to all appliances"
                   >
-                    ← All
+                    â† All
                   </button>
                 `
               : ""}
@@ -2178,6 +2189,19 @@ class PassableApplianceCard extends LitElement {
         ? "state-danger"
         : "";
 
+    const sevMap = { danger: 3, warning: 2, heat: 2, info: 1, good: 0, neutral: 0 };
+    const rankedChips = [...(snap.chips || [])].sort((a, b) => (sevMap[b.cls] || 0) - (sevMap[a.cls] || 0));
+    const alertMode = String(this.config?.alert_layout || "auto").toLowerCase();
+    const alertLayout = ["strip", "compact", "badge"].includes(alertMode)
+      ? alertMode
+      : (this.config?.detail_mode === "popup" ? "compact" : "strip");
+    const topChip = rankedChips[0] || null;
+    const alertOnly = rankedChips.filter((ch) => (sevMap[ch.cls] || 0) >= 2);
+    const badgeTop = alertOnly[0] || null;
+    const badgeCls = badgeTop ? (badgeTop.cls === "danger" ? "danger" : "warning") : "neutral";
+    const badgeTitle = rankedChips.map((ch) => ch.label).join(" â€¢ ");
+    const badgeText = alertOnly.length > 1 ? String(alertOnly.length) : "!";
+
     return html`
       <div
         class="unit-tile-card ${tileCls}"
@@ -2188,15 +2212,27 @@ class PassableApplianceCard extends LitElement {
           <div class="unit-tile-identity">
             <div class="model-thumb-box">
               ${this._renderApplianceThumbSvg(u.appliance_type, snap, 36)}
+              ${badgeTop && alertLayout === "badge"
+                ? html`<span class="icon-corner-badge ${badgeCls}" title="${badgeTitle}">${badgeText}</span>`
+                : badgeTop && alertLayout === "compact"
+                ? html`<span class="icon-corner-badge narrow-fallback ${badgeCls}" title="${badgeTitle}">${badgeText}</span>`
+                : ""}
             </div>
             <div class="unit-title-stack">
               <div class="unit-title-row">
                 <h3 class="unit-title">${u.title}</h3>
-                ${snap.chips.map((ch) => html`<span class="zone-inline-chip ${ch.cls}">${ch.label}</span>`)}
+                ${alertLayout === "compact" && topChip
+                  ? html`
+                      <span class="zone-inline-chip ${topChip.cls} compact-inline" title="${topChip.label}">${topChip.label}</span>
+                      ${rankedChips.length > 1
+                        ? html`<span class="zone-inline-chip neutral compact-inline" title="${badgeTitle}">+${rankedChips.length - 1}</span>`
+                        : ""}
+                    `
+                  : ""}
               </div>
               <div class="unit-subtitle-row">
                 <span class="sub-truncate">${snap.statusSub}</span>
-                <span class="summary-sep">•</span>
+                <span class="summary-sep">â€¢</span>
                 <button
                   type="button"
                   class="inline-tray-btn ${trayOpen ? "open" : ""}"
@@ -2231,6 +2267,14 @@ class PassableApplianceCard extends LitElement {
               `}
         </div>
 
+        ${alertLayout === "strip" && rankedChips.length > 0
+          ? html`
+              <div class="unit-alert-strip" @click=${(e) => e.stopPropagation()}>
+                ${rankedChips.map((ch) => html`<span class="zone-inline-chip ${ch.cls}">${ch.label}</span>`)}
+              </div>
+            `
+          : ""}
+
         ${trayOpen ? this._renderSummaryTray(u, span) : ""}
 
         ${snap.progressPct !== null
@@ -2264,7 +2308,7 @@ class PassableApplianceCard extends LitElement {
       const gas = parseFloat(this._getEntity(u.gas_usage_sensor).state);
       const inT = this._getEntity(u.inlet_temp_sensor).state;
       if (!isNaN(gas)) cells.push({ label: "Gas Use", val: `${Math.round(gas).toLocaleString()} BTU/h` });
-      if (inT !== "unavailable") cells.push({ label: "Inlet", val: `${inT}°F` });
+      if (inT !== "unavailable") cells.push({ label: "Inlet", val: `${inT}Â°F` });
     } else if (u.appliance_type === "smart_hose_timer") {
       const next = this._getEntity(u.next_watering_sensor).state;
       cells.push({ label: "Next Run", val: next !== "unknown" && next !== "unavailable" ? formatShortTime(next) : "None" });
@@ -2305,7 +2349,7 @@ class PassableApplianceCard extends LitElement {
     }
   }
 
-  // --- 1. CAFÉ CYE22TP2MIS1 REFRIGERATOR ---
+  // --- 1. CAFÃ‰ CYE22TP2MIS1 REFRIGERATOR ---
   _renderFullRefrigerator(u, idx) {
     const fTemp = this._getEntity(u.fridge_temp_current);
     const zTemp = this._getEntity(u.freezer_temp_current);
@@ -2335,7 +2379,7 @@ class PassableApplianceCard extends LitElement {
                   <ha-icon icon="mdi:fridge-outline" style="margin-right:8px; color:var(--primary-color);"></ha-icon>
                   ${u.title}
                 </h1>
-                <p class="subtitle">Café CYE22TP2MIS1 • French-Door & K-Cup</p>
+                <p class="subtitle">CafÃ© CYE22TP2MIS1 â€¢ French-Door & K-Cup</p>
               </div>
               <div class="header-right">
                 <div class="status-chip ${chipCls}">${chipText}</div>
@@ -2375,8 +2419,8 @@ class PassableApplianceCard extends LitElement {
               </div>
               <div class="right-door-content">
                 <div class="temp-display">
-                  <span class="temp-value">${fTemp.state !== "unavailable" ? fTemp.state : "--"}°</span>
-                  <span class="temp-setpoint">Set: ${fSet}°</span>
+                  <span class="temp-value">${fTemp.state !== "unavailable" ? fTemp.state : "--"}Â°</span>
+                  <span class="temp-setpoint">Set: ${fSet}Â°</span>
                 </div>
                 <div class="cafe-badges-col">
                   <span class="mini-chip ${filterInfo.status === "Good" ? "good" : "warn"}">Filter ${filterInfo.label}</span>
@@ -2394,8 +2438,8 @@ class PassableApplianceCard extends LitElement {
               <span class="copper-cuff right"></span>
             </div>
             <div class="temp-display horizontal">
-              <span class="temp-value">${zTemp.state !== "unavailable" ? zTemp.state : "--"}°</span>
-              <span class="temp-setpoint">Freezer Set: ${zSet}°</span>
+              <span class="temp-value">${zTemp.state !== "unavailable" ? zTemp.state : "--"}Â°</span>
+              <span class="temp-setpoint">Freezer Set: ${zSet}Â°</span>
             </div>
           </div>
         </div>
@@ -2403,7 +2447,7 @@ class PassableApplianceCard extends LitElement {
     `;
   }
 
-  // --- 2. CAFÉ CHS950P2M1S1 INDUCTION RANGE ---
+  // --- 2. CAFÃ‰ CHS950P2M1S1 INDUCTION RANGE ---
   _renderFullInductionRange(u, idx) {
     const ov = u.oven;
     const burners = (u.cooktop?.burners || []).map((b) => ({
@@ -2433,9 +2477,9 @@ class PassableApplianceCard extends LitElement {
     const chipCls = anyBurner || uOn || lOn ? "active-heat" : "idle";
     const chipTxt = anyBurner && (uOn || lOn) ? "RANGE ACTIVE" : anyBurner ? "COOKTOP ON" : uOn || lOn ? "OVEN ON" : "IDLE";
     const screenText = uOn && uSet
-      ? `UP ${Math.round(uSet)}°F`
+      ? `UP ${Math.round(uSet)}Â°F`
       : lOn && lSet
-      ? `LO ${Math.round(lSet)}°F`
+      ? `LO ${Math.round(lSet)}Â°F`
       : anyBurner
       ? "COOKTOP"
       : "READY";
@@ -2457,7 +2501,7 @@ class PassableApplianceCard extends LitElement {
                   <ha-icon icon="mdi:stove" style="margin-right:8px; color:var(--primary-color);"></ha-icon>
                   ${u.title}
                 </h1>
-                <p class="subtitle">Café CHS950P2M1S1 • Induction & Double Oven</p>
+                <p class="subtitle">CafÃ© CHS950P2M1S1 â€¢ Induction & Double Oven</p>
               </div>
               <div class="header-right">
                 <div class="status-chip ${chipCls}">${chipTxt}</div>
@@ -2547,8 +2591,8 @@ class PassableApplianceCard extends LitElement {
               <div class="oven-info">
                 <span class="oven-state">Upper: ${uState !== "unavailable" ? uState : "Off"}</span>
                 <span class="oven-temps">
-                  ${uRaw !== "unavailable" ? `${Math.round(parseFloat(uRaw))}°F` : "--"}
-                  ${uOn && uSet ? ` → ${Math.round(uSet)}°F` : ""}
+                  ${uRaw !== "unavailable" ? `${Math.round(parseFloat(uRaw))}Â°F` : "--"}
+                  ${uOn && uSet ? ` â†’ ${Math.round(uSet)}Â°F` : ""}
                 </span>
               </div>
             </div>
@@ -2558,8 +2602,8 @@ class PassableApplianceCard extends LitElement {
               <div class="oven-info">
                 <span class="oven-state">Lower: ${lState !== "unavailable" ? lState : "Off"}</span>
                 <span class="oven-temps">
-                  ${lRaw !== "unavailable" ? `${Math.round(parseFloat(lRaw))}°F` : "--"}
-                  ${lOn && lSet ? ` → ${Math.round(lSet)}°F` : ""}
+                  ${lRaw !== "unavailable" ? `${Math.round(parseFloat(lRaw))}Â°F` : "--"}
+                  ${lOn && lSet ? ` â†’ ${Math.round(lSet)}Â°F` : ""}
                 </span>
               </div>
             </div>
@@ -2677,8 +2721,8 @@ class PassableApplianceCard extends LitElement {
 
     const recircSub =
       lastRun.state !== "unavailable" && lastRun.state !== "unknown"
-        ? `• ${formatRelativeTime(lastRun.state)}${lastDur.state !== "unavailable" ? ` (${lastDur.state})` : ""}`
-        : "• Ready";
+        ? `â€¢ ${formatRelativeTime(lastRun.state)}${lastDur.state !== "unavailable" ? ` (${lastDur.state})` : ""}`
+        : "â€¢ Ready";
 
     const recircGradId = `recircGrad-${this._cardId}-${idx}`;
     const heatGradId = `heatGrad-${this._cardId}-${idx}`;
@@ -2692,7 +2736,7 @@ class PassableApplianceCard extends LitElement {
                   <ha-icon icon="mdi:water-boiler" style="margin-right:8px; color:var(--primary-color);"></ha-icon>
                   ${u.title}
                 </h1>
-                <p class="subtitle">Navien NPE-240A2${!isNaN(errCode) && errCode === 0 ? " • Code 0 OK" : ""}</p>
+                <p class="subtitle">Navien NPE-240A2${!isNaN(errCode) && errCode === 0 ? " â€¢ Code 0 OK" : ""}</p>
               </div>
               <div class="header-right">
                 ${this._hasEntity(u.power_entity)
@@ -2751,7 +2795,7 @@ class PassableApplianceCard extends LitElement {
               <ha-icon icon="mdi:arrow-up"></ha-icon>
             </button>
             <div class="temp-display" @click=${() => this._openModal(idx, "primary")}>
-              <span class="temp-val" style="color:${isHeating ? "#fff" : "var(--primary-text-color)"}">${Math.round(targetTemp)}°</span>
+              <span class="temp-val" style="color:${isHeating ? "#fff" : "var(--primary-text-color)"}">${Math.round(targetTemp)}Â°</span>
               <span class="temp-label">SETPOINT</span>
             </div>
             <button type="button" class="temp-btn down" @click=${() => this._changeWaterHeaterTemp(u.entity, targetTemp - 1)}>
@@ -2760,11 +2804,11 @@ class PassableApplianceCard extends LitElement {
           </div>
 
           <div class="overlay-stat outlet" style="right:8px; top:34px;" @click=${() => this._showMoreInfo(u.outlet_temp_sensor)}>
-            <span>${outlet.state !== "unavailable" ? `${outlet.state}°F` : "--"}</span>
+            <span>${outlet.state !== "unavailable" ? `${outlet.state}Â°F` : "--"}</span>
             <span class="label">Outlet</span>
           </div>
           <div class="overlay-stat inlet" style="left:8px; top:146px;" @click=${() => this._showMoreInfo(u.inlet_temp_sensor)}>
-            <span>${inlet.state !== "unavailable" ? `${inlet.state}°F` : "--"}</span>
+            <span>${inlet.state !== "unavailable" ? `${inlet.state}Â°F` : "--"}</span>
             <span class="label">Inlet</span>
           </div>
         </div>
@@ -2777,7 +2821,7 @@ class PassableApplianceCard extends LitElement {
           </div>
           <div class="stat-inline" @click=${() => this._showMoreInfo(u.gas_usage_sensor)}>
             <ha-ripple></ha-ripple>
-            <div class="stat-inline-header"><ha-icon icon="mdi:fire"></ha-icon><span>${Math.round(gas).toLocaleString()} BTU/h · ${Math.round(modPct)}%</span></div>
+            <div class="stat-inline-header"><ha-icon icon="mdi:fire"></ha-icon><span>${Math.round(gas).toLocaleString()} BTU/h Â· ${Math.round(modPct)}%</span></div>
             <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${Math.min(100, modPct)}%; background:#f97316;"></div><div class="progress-bar-rest"></div></div>
           </div>
         </div>
@@ -2942,7 +2986,7 @@ class PassableApplianceCard extends LitElement {
                   <ha-icon icon="${isOpen ? "mdi:sprinkler" : "mdi:sprinkler-variant"}" style="margin-right:8px; color:var(--primary-color);"></ha-icon>
                   ${u.title}
                 </h1>
-                <p class="subtitle">Orbit B-hyve HT25-0000 • ${stateSens.state !== "unavailable" ? formatTitleCase(stateSens.state) : "Auto"}</p>
+                <p class="subtitle">Orbit B-hyve HT25-0000 â€¢ ${stateSens.state !== "unavailable" ? formatTitleCase(stateSens.state) : "Auto"}</p>
               </div>
               <div class="header-right">
                 ${bat.state !== "unavailable"
@@ -2979,7 +3023,7 @@ class PassableApplianceCard extends LitElement {
             <ha-icon icon="${isOpen ? "mdi:water-off" : "mdi:water"}"></ha-icon>
             <span class="button-content">
               <span class="main-label">${isOpen ? "STOP WATERING" : "START WATERING"}</span>
-              <span class="sub-label">${isOpen ? `• ${currentRuntime} min elapsed` : `• ${this._manualRuntime} min manual run`}</span>
+              <span class="sub-label">${isOpen ? `â€¢ ${currentRuntime} min elapsed` : `â€¢ ${this._manualRuntime} min manual run`}</span>
             </span>
           </button>
           <button type="button" class="settings-btn ${this._showHoseSettings ? "active" : ""}" @click=${() => (this._showHoseSettings = !this._showHoseSettings)}>
@@ -3017,7 +3061,7 @@ class PassableApplianceCard extends LitElement {
           </div>
           <div class="stat-pill-box" @click=${() => this._showMoreInfo(u.history_sensor)}>
             <span class="stat-pill-lbl">Last Run (${lastDateTxt})</span>
-            <strong>${lastRunTxt && lastGalTxt ? `${lastRunTxt} • ${lastGalTxt}` : lastDateTxt}</strong>
+            <strong>${lastRunTxt && lastGalTxt ? `${lastRunTxt} â€¢ ${lastGalTxt}` : lastDateTxt}</strong>
           </div>
         </div>
       </div>
@@ -3142,7 +3186,7 @@ class PassableApplianceCard extends LitElement {
               </div>
               <div class="popup-title-stack">
                 <h3>${u.title}</h3>
-                <div class="popup-header-sub">${snap.primaryVal} • ${snap.statusSub}</div>
+                <div class="popup-header-sub">${snap.primaryVal} â€¢ ${snap.statusSub}</div>
               </div>
             </div>
           </div>
@@ -3273,7 +3317,7 @@ class PassableApplianceCard extends LitElement {
         <div class="passable-section-header">
           <span class="passable-section-title">${title}</span>
           ${currentTemp !== null && !isNaN(currentTemp)
-            ? html`<span class="zone-inline-chip info">Now ${Math.round(currentTemp)}°F</span>`
+            ? html`<span class="zone-inline-chip info">Now ${Math.round(currentTemp)}Â°F</span>`
             : ""}
         </div>
 
@@ -3303,7 +3347,7 @@ class PassableApplianceCard extends LitElement {
             <ha-icon icon="mdi:minus"></ha-icon>
           </button>
           <div class="temp-dial-center">
-            <span class="temp-main-number">${hasActiveTarget ? `${Math.round(resolvedTarget)}°` : (offDisplay || "Off")}</span>
+            <span class="temp-main-number">${hasActiveTarget ? `${Math.round(resolvedTarget)}Â°` : (offDisplay || "Off")}</span>
             <span class="temp-main-caption">${hasActiveTarget ? (isHeating ? modeConfig.currentMode : "SETPOINT") : (offDisplay ? "STANDBY" : "OFF")}</span>
           </div>
           <button
@@ -3327,7 +3371,7 @@ class PassableApplianceCard extends LitElement {
                       class="opt-chip ${hasActiveTarget && Math.round(resolvedTarget) === p.temp ? "active" : ""}"
                       @click=${() => this._setTemperature(entityId, p.temp, min, max)}
                     >
-                      ${p.label} (${p.temp}°)
+                      ${p.label} (${p.temp}Â°)
                     </button>
                   `
                 )}
@@ -3524,7 +3568,7 @@ class PassableApplianceCard extends LitElement {
           const lbl = b.label || `Element ${b.shortLabel || i + 1}`;
           return html`<div class="drawer-row">
             <span>${lbl}</span>
-            <strong class="${on ? "tone-heat" : ""}">${on ? (pwr && pwr !== "unavailable" ? `ON · ${pwr}%` : "ON") : "Off"}</strong>
+            <strong class="${on ? "tone-heat" : ""}">${on ? (pwr && pwr !== "unavailable" ? `ON Â· ${pwr}%` : "ON") : "Off"}</strong>
           </div>`;
         })}
         ${snap.span.powerText
@@ -3635,7 +3679,7 @@ class PassableApplianceCard extends LitElement {
           ? html`<div class="drawer-row"><span>Washer Cycle Counter</span><strong class="${parseInt(cycles, 10) >= 30 ? "tone-warn" : ""}">${cycles} cycles ${parseInt(cycles, 10) >= 30 ? "(Tub Clean Due)" : ""}</strong></div>`
           : ""}
         ${snap.span.powerText
-          ? html`<div class="drawer-row"><span>Dryer SPAN Draw</span><strong>${snap.span.powerText}${snap.span.energyKwh !== null ? ` · ${snap.span.energyKwh.toFixed(1)} kWh` : ""}</strong></div>`
+          ? html`<div class="drawer-row"><span>Dryer SPAN Draw</span><strong>${snap.span.powerText}${snap.span.energyKwh !== null ? ` Â· ${snap.span.energyKwh.toFixed(1)} kWh` : ""}</strong></div>`
           : ""}
         <div class="drawer-row"><span>Washer Notification</span><strong>${formatRelativeTime(this._getEntity(u.washer_notification).state)}</strong></div>
         <div class="drawer-row"><span>Dryer Notification</span><strong>${formatRelativeTime(this._getEntity(u.dryer_notification).state)}</strong></div>
@@ -3673,7 +3717,7 @@ class PassableApplianceCard extends LitElement {
         })}
         <div class="passable-section-card">
           <div class="drawer-row"><span>Burner Modulation</span><strong>${this._getEntity(u.heating_power_sensor).state}%</strong></div>
-          <div class="drawer-row"><span>Cumulative Gas</span><strong>${gasTot !== "unavailable" ? `${gasTot} ft³` : "--"}</strong></div>
+          <div class="drawer-row"><span>Cumulative Gas</span><strong>${gasTot !== "unavailable" ? `${gasTot} ftÂ³` : "--"}</strong></div>
           <div class="drawer-row"><span>Diagnostic Code</span><strong class="${errCode === "0" ? "tone-good" : "tone-danger"}">Code ${errCode}</strong></div>
         </div>
       `;
@@ -3683,7 +3727,7 @@ class PassableApplianceCard extends LitElement {
       return html`
         <div class="passable-section-card">
           <div class="drawer-row">
-            <span>HotButton® Recirculation</span>
+            <span>HotButtonÂ® Recirculation</span>
             <button class="switch-pill ${isRecirc ? "active" : ""}" @click=${() => this._toggleEntity(u.recirc_switch)}>
               ${isRecirc ? "ACTIVE (STOP)" : "START"}
             </button>
@@ -3695,8 +3739,8 @@ class PassableApplianceCard extends LitElement {
     }
     const steps = [
       { n: 1, t: "Isolate", d: "Turn off power & gas; close Blue Cold Inlet and Red Hot Outlet valves." },
-      { n: 2, t: "Connect Pump", d: "Pour 4 gal white vinegar in bucket. Connect pump → Cold service port; Hot service port → bucket." },
-      { n: 3, t: "Flush (45-60m)", d: "Open both service valves and circulate vinegar for 45–60 minutes." },
+      { n: 2, t: "Connect Pump", d: "Pour 4 gal white vinegar in bucket. Connect pump â†’ Cold service port; Hot service port â†’ bucket." },
+      { n: 3, t: "Flush (45-60m)", d: "Open both service valves and circulate vinegar for 45â€“60 minutes." },
       { n: 4, t: "Rinse & Restart", d: "Flush 5 min with fresh cold water, clean inlet filter screen, restore valves, gas, and power." },
     ];
     return html`
@@ -4042,9 +4086,10 @@ class PassableApplianceCard extends LitElement {
 
       /* CONSOLIDATED HERO LAYOUT */
       .hero-zone-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-width: 0; }
-      .hero-zone-identity { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; overflow: hidden; }
+      .hero-zone-identity { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; overflow: visible; }
       .device-icon-wrap {
         width: 40px; height: 40px; border-radius: var(--m3-radius-md); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        position: relative; overflow: visible;
         background: var(--m3-surface-highest); color: var(--m3-on-surface-variant); border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 50%, transparent);
       }
       .device-icon-wrap.state-active { background: color-mix(in srgb, var(--m3-info) 18%, transparent); color: var(--m3-info); border-color: color-mix(in srgb, var(--m3-info) 42%, transparent); }
@@ -4052,7 +4097,7 @@ class PassableApplianceCard extends LitElement {
       .device-icon-wrap.state-warning { background: color-mix(in srgb, var(--m3-warn) 20%, transparent); color: var(--m3-warn); border-color: color-mix(in srgb, var(--m3-warn) 45%, transparent); }
       .device-icon-wrap.state-danger { background: color-mix(in srgb, var(--m3-danger) 20%, transparent); color: var(--m3-danger); border-color: color-mix(in srgb, var(--m3-danger) 45%, transparent); }
       .hero-zone-title-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; overflow: hidden; }
-      .hero-zone-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+      .hero-zone-title-row { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; min-width: 0; overflow: hidden; }
       .hero-zone-title {
         font-family: var(--ha-font-family-heading, var(--font-family, inherit));
         font-size: var(--md-sys-typescale-title-medium-size, 16px); font-weight: 700; color: var(--m3-on-surface); margin: 0;
@@ -4188,15 +4233,36 @@ class PassableApplianceCard extends LitElement {
       .icon-mini-btn.active { color: var(--m3-primary); border-color: color-mix(in srgb, var(--m3-primary) 45%, transparent); background: var(--m3-primary-container); }
 
       .unit-tile-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-      .unit-tile-identity { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+      .unit-tile-identity { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; overflow: visible; }
       .model-thumb-box {
         width: 42px; height: 42px; border-radius: var(--m3-radius-md); display: flex; align-items: center; justify-content: center;
+        position: relative; overflow: visible;
         background: var(--m3-surface-highest); border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 50%, transparent); flex-shrink: 0;
       }
       .model-thumb-box.compact { width: 38px; height: 38px; border-radius: var(--m3-radius-md); }
-      .unit-title-stack { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-      .unit-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
-      .unit-title { font-family: var(--ha-font-family-heading, var(--font-family, inherit)); font-size: 15.5px; font-weight: 700; margin: 0; color: var(--m3-on-surface); }
+      .unit-title-stack { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; overflow: hidden; }
+      .unit-title-row { display: flex; align-items: center; flex-wrap: nowrap; gap: 5px; min-width: 0; overflow: hidden; }
+      .unit-title { font-family: var(--ha-font-family-heading, var(--font-family, inherit)); font-size: 15.5px; font-weight: 700; margin: 0; color: var(--m3-on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .unit-alert-strip {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+        padding-top: 6px; margin-top: 1px;
+        border-top: 1px solid color-mix(in srgb, var(--m3-outline-variant) 42%, transparent);
+      }
+      .icon-corner-badge {
+        position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px;
+        border-radius: var(--m3-radius-full); font-size: 10.5px; font-weight: 800; line-height: 17px;
+        display: inline-flex; align-items: center; justify-content: center;
+        box-shadow: 0 0 0 2px var(--m3-surface); pointer-events: none; z-index: 2;
+      }
+      .icon-corner-badge.danger { background: var(--m3-danger); color: var(--m3-on-error, #fff); }
+      .icon-corner-badge.warning { background: var(--m3-warn); color: var(--m3-on-surface, #111); }
+      .icon-corner-badge.info { background: var(--m3-info, var(--m3-primary)); color: var(--m3-on-primary, #fff); }
+      .icon-corner-badge.neutral { background: var(--m3-surface-highest); color: var(--m3-on-surface); }
+      .icon-corner-badge.narrow-fallback { display: none; }
+      @container (max-width: 340px) {
+        .zone-inline-chip.compact-inline { display: none; }
+        .icon-corner-badge.narrow-fallback { display: inline-flex; }
+      }
       .unit-subtitle-row { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--m3-on-surface-variant); min-width: 0; }
       .sub-truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .inline-tray-btn {
@@ -4261,7 +4327,7 @@ class PassableApplianceCard extends LitElement {
       .zone-inline-chip.danger { background: color-mix(in srgb, var(--m3-danger) 18%, transparent); color: var(--m3-danger); }
       .zone-inline-chip.neutral { background: var(--m3-surface-highest); color: var(--m3-on-surface-variant); }
 
-      /* CAFÉ REFRIGERATOR CHASSIS */
+      /* CAFÃ‰ REFRIGERATOR CHASSIS */
       .cafe-fridge-shell { display: flex; flex-direction: column; }
       .fridge-body { display: flex; height: 290px; }
       .fridge-door {
@@ -4310,7 +4376,7 @@ class PassableApplianceCard extends LitElement {
       .mini-chip.warn { background: color-mix(in srgb, var(--m3-warn) 16%, transparent); color: var(--m3-warn); }
       .mini-chip.info { background: color-mix(in srgb, var(--m3-info) 16%, transparent); color: var(--m3-info); }
 
-      /* CAFÉ INDUCTION RANGE CHASSIS */
+      /* CAFÃ‰ INDUCTION RANGE CHASSIS */
       .graphics-container { display: flex; flex-wrap: wrap; gap: 16px; }
       .cooktop-container, .oven-container { flex: 1; min-width: 240px; }
       .cooktop-container { aspect-ratio: 360 / 224; background: #18181b; border: 1px solid var(--m3-outline-variant); border-radius: var(--m3-radius-md); position: relative; overflow: hidden; }
@@ -4813,9 +4879,9 @@ class PassableApplianceCardEditor extends LitElement {
                     this._emit(next);
                   }}
                 >
-                  <option value="compact">Consolidated Hero Card — 1 Summary Tile (Recommended)</option>
-                  <option value="strip">Minimal Single Bar — Ultra-Compact 1-Line Strip</option>
-                  <option value="active">Active Only — Hide Idle Appliances</option>
+                  <option value="compact">Consolidated Hero Card â€” 1 Summary Tile (Recommended)</option>
+                  <option value="strip">Minimal Single Bar â€” Ultra-Compact 1-Line Strip</option>
+                  <option value="active">Active Only â€” Hide Idle Appliances</option>
                   <option value="tiles">Compact 2-Column Tiles (All Appliances)</option>
                   <option value="rows">Stacked Appliance Rows (All Appliances)</option>
                   <option value="rings">Circular Progress Rings (All Appliances)</option>
@@ -4823,16 +4889,31 @@ class PassableApplianceCardEditor extends LitElement {
               </div>
             </div>
 
-            <div class="field-col">
-              <label class="field-label">Item Click Behavior</label>
-              <select
-                class="input-select"
-                .value=${detailMode}
-                @change=${(e) => this._updateField("detail_mode", e.target.value)}
-              >
-                <option value="expand">Expand Inline (Best for Phones)</option>
-                <option value="popup">Open Popup (Best for Wall Dashboards)</option>
-              </select>
+            <div class="grid-2">
+              <div class="field-col">
+                <label class="field-label">Item Click Behavior</label>
+                <select
+                  class="input-select"
+                  .value=${detailMode}
+                  @change=${(e) => this._updateField("detail_mode", e.target.value)}
+                >
+                  <option value="expand">Expand Inline (Best for Phones)</option>
+                  <option value="popup">Open Popup (Best for Wall Dashboards)</option>
+                </select>
+              </div>
+              <div class="field-col">
+                <label class="field-label">Alert Chips Layout</label>
+                <select
+                  class="input-select"
+                  .value=${["auto", "strip", "compact", "badge"].includes(String(c.alert_layout || "auto").toLowerCase()) ? String(c.alert_layout || "auto").toLowerCase() : "auto"}
+                  @change=${(e) => this._updateField("alert_layout", e.target.value)}
+                >
+                  <option value="auto">Auto (Follows Detail Mode)</option>
+                  <option value="strip">Full-Width Alert Strip</option>
+                  <option value="compact">Compact Priority Chip (+N)</option>
+                  <option value="badge">Icon Corner Badge</option>
+                </select>
+              </div>
             </div>
 
             <div class="field-col">
@@ -4843,7 +4924,7 @@ class PassableApplianceCardEditor extends LitElement {
                 @change=${(e) => this._updateField("appliance_type", e.target.value)}
               >
                 <option value="auto">Auto-Detect</option>
-                <option value="refrigerator">Refrigerator (Café French-Door)</option>
+                <option value="refrigerator">Refrigerator (CafÃ© French-Door)</option>
                 <option value="induction_range">Induction Range & Oven</option>
                 <option value="laundry">Laundry (Washer & Dryer)</option>
                 <option value="water_heater">Water Heater (Navien Tankless)</option>
@@ -4918,7 +4999,7 @@ class PassableApplianceCardEditor extends LitElement {
                     placeholder="Tile Title"
                     @input=${(e) => this._updateHubAppliance(idx, "title", e.target.value)}
                   />
-                  <button type="button" class="btn-del" @click=${() => this._removeHubAppliance(idx)}>×</button>
+                  <button type="button" class="btn-del" @click=${() => this._removeHubAppliance(idx)}>Ã—</button>
                 </div>
               `
             )}
@@ -5018,5 +5099,5 @@ window.customCards.push({
   preview: true,
   documentationURL: "https://github.com/GBear09/passable-appliance-card",
   description:
-    "Passable design-system appliance suite supporting Café Refrigerator & Induction Range, LG ThinQ Laundry, Navien Tankless Water Heater, and Orbit B-hyve Hose Timer in Full Graphic or Summary Hub modes.",
+    "Passable design-system appliance suite supporting CafÃ© Refrigerator & Induction Range, LG ThinQ Laundry, Navien Tankless Water Heater, and Orbit B-hyve Hose Timer in Full Graphic or Summary Hub modes.",
 });
