@@ -1,10 +1,10 @@
 /**
  * Passable Appliance Card
- * Version: 2.6.1
+ * Version: 2.8.2
  * GitHub: https://github.com/GBear09/passable-appliance-card
  *
  * Passable design-system universal appliance card for Home Assistant supporting:
- *  1. Café CYE22TP2MIS1 French-Door Refrigerator & Keurig K-Cup Dispenser
+ *  1. Café CYE22TP2MIS1 French-Door Refrigerator & Hot Water Dispenser
  *  2. Café CHS950P2M1S1 Induction Range & Double Convection Oven
  *  3. LG ThinQ F3L2CYU__ Washer & RV13B6BSD Dryer Laundry Center
  *  4. Navien NPE-240A2 Condensing Tankless Water Heater & HotButton Recirculation
@@ -16,7 +16,7 @@
  * SPAN Panel live electrical telemetry.
  */
 
-const CARD_VERSION = "2.8.1";
+const CARD_VERSION = "2.8.2";
 
 const LitElement = Object.getPrototypeOf(
   customElements.get("ha-panel-lovelace") ||
@@ -43,7 +43,7 @@ console.info(
 );
 
 const APPLIANCE_META = {
-  refrigerator: { title: "Refrigerator", subtitle: "Food Storage & K-Cup", icon: "mdi:fridge-outline" },
+  refrigerator: { title: "Refrigerator", subtitle: "Food Storage & Hot Water", icon: "mdi:fridge-outline" },
   induction_range: { title: "Induction Range", subtitle: "Cooktop & Double Oven", icon: "mdi:stove" },
   laundry: { title: "Laundry Center", subtitle: "LG ThinQ Washer & Dryer", icon: "mdi:washing-machine" },
   water_heater: { title: "Water Heater", subtitle: "Navien Tankless NPE-240A2", icon: "mdi:water-boiler" },
@@ -425,7 +425,10 @@ class PassableApplianceCard extends LitElement {
       resolved.hot_water_current_temp = rawCfg.hot_water_current_temp || rawCfg.hot_water_status_current_temp || this._findEntity("hot_water_status_current_temp", "sensor", hints);
       resolved.hot_water_status = rawCfg.hot_water_status || this._findEntity("hot_water_status_status", "sensor", hints);
       resolved.hot_water_status_time = rawCfg.hot_water_status_time || this._findEntity("hot_water_status_time_until_ready", "sensor", hints);
-      resolved.hot_water_cancel_switch = rawCfg.hot_water_cancel_switch || this._findEntity("k_cup_hot_water", "switch", hints);
+      resolved.hot_water_cancel_switch =
+        rawCfg.hot_water_cancel_switch ||
+        this._findEntity("k_cup_hot_water", "switch", hints) ||
+        this._findEntity("hot_water", "switch", hints);
     } else if (type === "induction_range") {
       const hints = [prefix, "sqdr174020p"].filter(Boolean);
       const ov = rawCfg.oven || {};
@@ -1136,11 +1139,11 @@ class PassableApplianceCard extends LitElement {
         statusSub: doorInfo.isAnyOpen
           ? doorInfo.label
           : isHeating
-          ? "K-Cup Heating"
+          ? "Hot Water Heating"
           : `Filter ${filterInfo.label}${iceBucket && iceBucket !== "unavailable" ? ` • Ice ${iceBucket}` : ""}`,
         chips: [
           ...(doorInfo.isAnyOpen ? [{ label: doorInfo.label, cls: "warning" }] : []),
-          ...(isHeating ? [{ label: "K-Cup Hot", cls: "heat" }] : []),
+          ...(isHeating ? [{ label: "Hot Water", cls: "heat" }] : []),
           ...(hwFault ? [{ label: "Hot Water Fault", cls: "danger" }] : []),
         ],
         ringA: filterInfo.pct !== null ? { pct: filterInfo.pct, val: `${Math.round(filterInfo.pct)}%`, lbl: "Filter", color: filterInfo.pct <= 15 ? "#f59e0b" : "#16a34a" } : null,
@@ -1560,8 +1563,8 @@ class PassableApplianceCard extends LitElement {
                           @click=${(e) => this._openModal(idx, "secondary", e)}
                         >
                           <ha-ripple></ha-ripple>
-                          <ha-icon icon="mdi:coffee-outline" style="--mdc-icon-size:13px;"></ha-icon>
-                          <span>K-Cup</span>
+                          <ha-icon icon="mdi:water-thermometer-outline" style="--mdc-icon-size:13px;"></ha-icon>
+                          <span>Hot Water</span>
                         </button>
                       `;
                     }
@@ -1995,7 +1998,7 @@ class PassableApplianceCard extends LitElement {
           class="quick-chip amber"
           @click=${(e) => this._openModal(idx, "secondary", e)}
         >
-          K-Cup
+          Hot Water
         </button>
       `;
     }
@@ -2366,7 +2369,7 @@ class PassableApplianceCard extends LitElement {
       : hwFault
       ? "HOT WATER FAULT"
       : isHeating
-      ? "K-CUP HEATING"
+      ? "HOT WATER HEATING"
       : "NORMAL";
     const chipCls = doorInfo.isAnyOpen || hwFault ? "active-alert" : isHeating ? "active-heat" : "idle";
 
@@ -2379,7 +2382,7 @@ class PassableApplianceCard extends LitElement {
                   <ha-icon icon="mdi:fridge-outline" style="margin-right:8px; color:var(--primary-color);"></ha-icon>
                   ${u.title}
                 </h1>
-                <p class="subtitle">Café CYE22TP2MIS1 • French-Door & K-Cup</p>
+                <p class="subtitle">Café CYE22TP2MIS1 • French-Door & Hot Water</p>
               </div>
               <div class="header-right">
                 <div class="status-chip ${chipCls}">${chipText}</div>
@@ -2391,7 +2394,7 @@ class PassableApplianceCard extends LitElement {
       <div class="card-content">
         <div class="cafe-fridge-shell">
           <div class="fridge-body">
-            <!-- Left Door + Keurig K-Cup Bay -->
+            <!-- Left Door + Hot Water Dispenser Bay -->
             <div class="fridge-door fridge-left-door ${doorInfo.left ? "door-open" : ""}">
               <div class="cafe-handle left-handle">
                 <span class="copper-cuff top"></span>
@@ -2401,10 +2404,10 @@ class PassableApplianceCard extends LitElement {
                 <div
                   class="dispenser ${isHeating ? "heating" : ""}"
                   @click=${() => this._openModal(idx, "secondary")}
-                  title="Keurig K-Cup & Hot Water Controls"
+                  title="Hot Water Dispenser Controls"
                 >
                   <div class="dispenser-lcd">
-                    <span>${isHeating ? "HEATING" : "K-CUP"}</span>
+                    <span>${isHeating ? "HEATING" : "HOT WATER"}</span>
                   </div>
                   <div class="dispenser-lever"></div>
                 </div>
@@ -3116,7 +3119,7 @@ class PassableApplianceCard extends LitElement {
     if (type === "refrigerator") {
       return [
         { id: "primary", label: "Cooling", icon: "mdi:fridge-outline" },
-        { id: "secondary", label: "K-Cup & Ice", icon: "mdi:coffee-outline" },
+        { id: "secondary", label: "Hot Water & Ice", icon: "mdi:water-thermometer-outline" },
         { id: "tertiary", label: "Freezer & Filter", icon: "mdi:snowflake" },
       ];
     }
@@ -3420,19 +3423,19 @@ class PassableApplianceCard extends LitElement {
       const hwCur = parseFiniteNum(this._getEntity(u.hot_water_current_temp).state);
       const hwSetRaw = parseFiniteNum(disp.attributes?.temperature) || parseFiniteNum(this._getEntity(u.hot_water_set_temp).state) || 0;
       const hwStatus = this._getEntity(u.hot_water_status).state;
-      const kCupOn = this._isEntityOn(u.hot_water_cancel_switch);
+      const hwOn = this._isEntityOn(u.hot_water_cancel_switch);
       const iceBucket = this._getEntity(u.ice_bucket_status).state;
-      const activeKcTarget = this._localTemps[u.dispenser_control] ?? (hwSetRaw >= 90 ? hwSetRaw : null);
+      const activeHwTarget = this._localTemps[u.dispenser_control] ?? (hwSetRaw >= 90 ? hwSetRaw : null);
       return html`
         ${this._renderTempStepperCard({
-          title: "Keurig K-Cup & Hot Water Dispenser",
+          title: "Hot Water Dispenser",
           entityId: u.dispenser_control,
           currentTemp: hwCur,
           min: 90,
           max: 190,
           step: 5,
           stagingDefault: 150,
-          explicitTarget: activeKcTarget,
+          explicitTarget: activeHwTarget,
           offDisplay: "Off",
           presets: [
             { label: "Cocoa", temp: 150 },
@@ -3447,9 +3450,9 @@ class PassableApplianceCard extends LitElement {
           </div>
           ${this._hasEntity(u.hot_water_cancel_switch)
             ? html`<div class="drawer-row">
-                <span>K-Cup Heater</span>
-                <button class="switch-pill ${kCupOn ? "active" : ""}" @click=${() => this._toggleEntity(u.hot_water_cancel_switch)}>
-                  ${kCupOn ? "HEATING (CANCEL)" : "START HEAT"}
+                <span>Hot Water Heater</span>
+                <button class="switch-pill ${hwOn ? "active" : ""}" @click=${() => this._toggleEntity(u.hot_water_cancel_switch)}>
+                  ${hwOn ? "HEATING (CANCEL)" : "START HEAT"}
                 </button>
               </div>`
             : ""}
@@ -4364,6 +4367,7 @@ class PassableApplianceCard extends LitElement {
       .dispenser-lcd {
         width: 100%; height: 34px; background: #18181b; color: #f8fafc; border-radius: 4px;
         display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; margin-bottom: 8px;
+        text-align: center; line-height: 1.1; padding: 0 2px; box-sizing: border-box;
       }
       .dispenser-lever { width: 18px; flex: 1; background: var(--disabled-text-color, #94a3b8); border-radius: 4px; }
       .temp-display { display: flex; flex-direction: column; align-items: center; background: var(--m3-surface-high); border: 1px solid var(--m3-outline-variant); padding: 8px 14px; border-radius: var(--m3-radius-md); font-variant-numeric: tabular-nums; }

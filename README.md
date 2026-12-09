@@ -6,7 +6,7 @@
 
 A unified custom Lovelace card for Home Assistant aligned with the Passable card design system (`passable-hvac-card`, `passable-vehicle-card`, and `passable-lighting-card`), supporting 5 major appliance platforms in both rich graphical **Full** mode and compact **Summary / Hub** mode:
 
-1. **Café `CYE22TP2MIS1` French-Door Refrigerator**: Interactive doors, copper-cuffed Café handles, Keurig K-Cup hot water dispenser, ice bucket fullness, water filter gauge, Turbo Cool/Freeze, and Sabbath mode.
+1. **Café `CYE22TP2MIS1` French-Door Refrigerator**: Interactive doors, copper-cuffed Café handles, hot water dispenser, ice bucket fullness, water filter gauge, Turbo Cool/Freeze, and Sabbath mode.
 2. **Café `CHS950P2M1S1` Induction Range & Double Oven**: 5-zone ceramic cooktop with SyncBurners bridge, 6-knob bezel, Upper/Lower convection & Air Fry oven controls, `select.*_light` toggle, timers, and probe telemetry.
 3. **LG ThinQ `F3L2CYU__` & `RV13B6BSD` Laundry Center**: Front-load drum animation, finish ETA, progress %, Remote Start readiness, delayed start stepper, Tub Clean cycle counter, and error/notification events.
 4. **Navien `NPE-240A2` Condensing Tankless Water Heater**: Animated piping & burner modulation, HotButton® recirculation + live 24h HA history timeline, error codes, and Annual Flush Guide.
