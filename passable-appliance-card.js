@@ -1,6 +1,6 @@
 /**
  * Passable Appliance Card
- * Version: 2.8.2
+ * Version: 2.8.3
  * GitHub: https://github.com/GBear09/passable-appliance-card
  *
  * Passable design-system universal appliance card for Home Assistant supporting:
@@ -16,7 +16,7 @@
  * SPAN Panel live electrical telemetry.
  */
 
-const CARD_VERSION = "2.8.2";
+const CARD_VERSION = "2.8.3";
 
 const LitElement = Object.getPrototypeOf(
   customElements.get("ha-panel-lovelace") ||
@@ -1575,9 +1575,11 @@ class PassableApplianceCard extends LitElement {
                   type="button"
                   class="footer-command-link"
                   @click=${(e) => this._openModal(0, "primary", e)}
+                  title="Open Appliance Command Center"
+                  aria-label="Open Appliance Command Center"
                 >
                   <ha-ripple></ha-ripple>
-                  Command Center →
+                  Controls ›
                 </button>
               </div>
             `
@@ -4302,19 +4304,21 @@ class PassableApplianceCard extends LitElement {
       .tile-hairline-rest { flex: 1; min-width: 4px; height: 100%; border-radius: var(--m3-radius-full); background: var(--md-sys-color-secondary-container, var(--m3-surface-highest)); position: relative; }
       .tile-hairline-rest::after { content: ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 4px; height: 4px; border-radius: var(--m3-radius-full); background: var(--m3-primary); }
 
-      .app-footer-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 2px; }
-      .footer-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+      .app-footer-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; min-width: 0; padding-top: 2px; }
+      .footer-chips { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+      .footer-chips::-webkit-scrollbar { display: none; }
       .footer-chip {
         position: relative; overflow: hidden;
         display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; min-height: 32px; border-radius: var(--m3-radius-full);
         border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent); background: var(--m3-surface);
-        color: var(--m3-on-surface); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+        color: var(--m3-on-surface); font-family: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; flex-shrink: 0; cursor: pointer;
         transition: border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast), background var(--m3-effects-fast);
       }
       .footer-chip:active { border-radius: var(--m3-radius-sm); transform: scale(0.95); }
       .footer-chip.info { background: color-mix(in srgb, var(--m3-info) 14%, transparent); border-color: color-mix(in srgb, var(--m3-info) 34%, transparent); color: var(--m3-info); }
       .footer-command-link {
         position: relative; overflow: hidden;
+        display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; white-space: nowrap;
         background: none; border: none; padding: 6px 10px; min-height: 32px; border-radius: var(--m3-radius-full);
         color: var(--m3-primary); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
         transition: background var(--m3-effects-fast), transform var(--m3-spatial-fast);

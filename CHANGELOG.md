@@ -5,6 +5,11 @@ All notable changes to **Passable Appliance Card** will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.3] - 2026-12-21
+
+### Changed
+- **Single-Line Footer Strip**: Updated `.app-footer-strip` to stay on a single horizontal row with horizontally scrollable chips and a compact `Controls ›` link so the Command Center link no longer wraps onto a second line.
+
 ## [2.8.2] - 2026-12-09
 
 ### Changed
