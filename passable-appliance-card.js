@@ -1,6 +1,6 @@
 /**
  * Passable Appliance Card
- * Version: 2.8.3
+ * Version: 2.9.0
  * GitHub: https://github.com/GBear09/passable-appliance-card
  *
  * Passable design-system universal appliance card for Home Assistant supporting:
@@ -16,7 +16,7 @@
  * SPAN Panel live electrical telemetry.
  */
 
-const CARD_VERSION = "2.8.3";
+const CARD_VERSION = "2.9.0";
 
 const LitElement = Object.getPrototypeOf(
   customElements.get("ha-panel-lovelace") ||
@@ -298,6 +298,10 @@ class PassableApplianceCard extends LitElement {
       this._resolvedUnitsCache = null;
       return true;
     }
+    const gridId = this.config?.grid_status_entity || "binary_sensor.power_grid_status";
+    if (oldHass.states[gridId] !== newHass.states[gridId]) {
+      return true;
+    }
     const units = this._getNormalizedAppliances();
     for (const unit of units) {
       for (const id of unit._watchedIds) {
@@ -307,6 +311,34 @@ class PassableApplianceCard extends LitElement {
       }
     }
     return false;
+  }
+
+  _isGridOutageActive() {
+    const gridId = this.config?.grid_status_entity || "binary_sensor.power_grid_status";
+    const st = this.hass?.states?.[gridId]?.state;
+    if (!st) return false;
+    return [
+      "off",
+      "off_grid",
+      "off_grid_unintentional",
+      "off_grid_intentional",
+      "islanded",
+      "dsm_off_grid",
+      "panel_backup",
+      "backup",
+    ].includes(String(st).toLowerCase());
+  }
+
+  _getUnitOutageChip(u, type) {
+    if (!this._isGridOutageActive()) return null;
+    const breakerId = u?.span?.breaker;
+    if (breakerId && this.hass?.states?.[breakerId]?.state === "off") {
+      return { label: "Outage · Breaker Shed", shortLabel: "Shed", cls: "danger" };
+    }
+    if (type === "laundry" && (this._isEntityOn(u.washer_remote_start) || this._isEntityOn(u.dryer_remote_start))) {
+      return { label: "Outage · Auto-Start Paused", shortLabel: "Outage", cls: "warning" };
+    }
+    return null;
   }
 
   // =========================================================================
@@ -362,28 +394,39 @@ class PassableApplianceCard extends LitElement {
   }
 
   _resolveSpanEntities(type, unitCfg) {
-    if (this.config?.auto_discover_span === false && !unitCfg.power_sensor && !unitCfg.current_sensor) {
-      return { power: null, current: null, energy: null };
+    if (this.config?.auto_discover_span === false && !unitCfg.power_sensor && !unitCfg.current_sensor && !unitCfg.breaker_switch) {
+      return { power: null, current: null, energy: null, breaker: null };
     }
     const spanKw = {
       refrigerator: ["span_panel", "refrigerator"],
       induction_range: ["span_panel", "induction_range"],
       laundry: ["span_panel", "dryer"],
     }[type];
-    if (!spanKw && !unitCfg.power_sensor && !unitCfg.current_sensor) {
-      return { power: null, current: null, energy: null };
+    if (!spanKw && !unitCfg.power_sensor && !unitCfg.current_sensor && !unitCfg.breaker_switch) {
+      return { power: null, current: null, energy: null, breaker: null };
     }
-    return {
-      power:
-        unitCfg.power_sensor ||
-        (spanKw ? this._findByKeywords("sensor", [...spanKw, "_power"]) : null),
-      current:
-        unitCfg.current_sensor ||
-        (spanKw ? this._findByKeywords("sensor", [...spanKw, "_current"]) : null),
-      energy:
-        unitCfg.energy_sensor ||
-        (spanKw ? this._findByKeywords("sensor", [...spanKw, "_energy_net"]) : null),
-    };
+    const power =
+      unitCfg.power_sensor ||
+      (spanKw ? this._findByKeywords("sensor", [...spanKw, "_power"]) : null);
+    const current =
+      unitCfg.current_sensor ||
+      (spanKw ? this._findByKeywords("sensor", [...spanKw, "_current"]) : null);
+    const energy =
+      unitCfg.energy_sensor ||
+      (spanKw ? this._findByKeywords("sensor", [...spanKw, "_energy_net"]) : null);
+    let breaker = unitCfg.breaker_switch || null;
+    if (!breaker) {
+      const src = power || current;
+      if (src && src.startsWith("sensor.")) {
+        const base = src.slice(7).replace(/_(power|current)$/, "");
+        const candidate = `switch.${base}_breaker`;
+        if (this.hass?.states?.[candidate]) breaker = candidate;
+      }
+    }
+    if (!breaker && spanKw) {
+      breaker = this._findByKeywords("switch", [...spanKw, "_breaker"]);
+    }
+    return { power, current, energy, breaker };
   }
 
   _normalizeUnit(rawCfg, idx) {
@@ -1116,6 +1159,7 @@ class PassableApplianceCard extends LitElement {
   _getUnitSnapshot(u) {
     const span = this._readSpanTelemetry(u);
     const type = u.appliance_type;
+    const outageChip = this._getUnitOutageChip(u, type);
 
     if (type === "refrigerator") {
       const fTemp = parseFiniteNum(this._getEntity(u.fridge_temp_current).state);
@@ -1128,7 +1172,7 @@ class PassableApplianceCard extends LitElement {
       const hwFault = this._isEntityOn(u.hot_water_faulted);
       const isHeating = hwStatus === "Heating";
       const alert = doorInfo.isAnyOpen || hwFault || filterInfo.status === "Expired";
-      const tone = alert ? "warning" : isHeating ? "active" : "idle";
+      const tone = outageChip?.cls === "danger" ? "danger" : alert ? "warning" : isHeating ? "active" : "idle";
       return {
         u,
         span,
@@ -1142,6 +1186,7 @@ class PassableApplianceCard extends LitElement {
           ? "Hot Water Heating"
           : `Filter ${filterInfo.label}${iceBucket && iceBucket !== "unavailable" ? ` • Ice ${iceBucket}` : ""}`,
         chips: [
+          ...(outageChip ? [outageChip] : []),
           ...(doorInfo.isAnyOpen ? [{ label: doorInfo.label, cls: "warning" }] : []),
           ...(isHeating ? [{ label: "Hot Water", cls: "heat" }] : []),
           ...(hwFault ? [{ label: "Hot Water Fault", cls: "danger" }] : []),
@@ -1185,6 +1230,7 @@ class PassableApplianceCard extends LitElement {
       }
 
       const chips = [];
+      if (outageChip) chips.push(outageChip);
       if (uOn) chips.push({ label: `Upper ${uState}`, cls: "heat" });
       if (lOn) chips.push({ label: `Lower ${lState}`, cls: "heat" });
       if (activeBurners.length > 0) chips.push({ label: `${activeBurners.length} Burner${activeBurners.length > 1 ? "s" : ""}`, cls: "heat" });
@@ -1196,7 +1242,7 @@ class PassableApplianceCard extends LitElement {
       return {
         u,
         span,
-        tone: anyActive ? "heat" : "idle",
+        tone: outageChip?.cls === "danger" ? "danger" : anyActive ? "heat" : "idle",
         isActive: anyActive,
         primaryVal,
         primarySub,
@@ -1233,7 +1279,7 @@ class PassableApplianceCard extends LitElement {
       return {
         u,
         span,
-        tone: wOn || dOn ? "active" : tubCleanDue ? "warning" : "idle",
+        tone: outageChip?.cls === "danger" ? "danger" : wOn || dOn ? "active" : tubCleanDue || outageChip ? "warning" : "idle",
         isActive: wOn || dOn,
         primaryVal: wOn && wTime.countdown ? wTime.countdown : dOn && dTime.countdown ? dTime.countdown : "Idle",
         primarySub: wOn ? `Washer ${wTime.eta}` : dOn ? `Dryer ${dTime.eta}` : !isNaN(cycles) ? `${cycles} Cycles` : "Ready",
@@ -1243,6 +1289,7 @@ class PassableApplianceCard extends LitElement {
           ? `Dryer: ${formatTitleCase(dStatus)}`
           : `Washer & Dryer Ready`,
         chips: [
+          ...(outageChip ? [outageChip] : []),
           ...(wOn ? [{ label: `Wash ${formatTitleCase(wStatus)}`, cls: "info" }] : []),
           ...(dOn ? [{ label: `Dry ${formatTitleCase(dStatus)}`, cls: "heat" }] : []),
           ...(tubCleanDue ? [{ label: `Tub Clean (${cycles})`, cls: "warning" }] : []),
@@ -1267,7 +1314,7 @@ class PassableApplianceCard extends LitElement {
       return {
         u,
         span,
-        tone: hasErr ? "danger" : active ? "heat" : "idle",
+        tone: hasErr || outageChip?.cls === "danger" ? "danger" : active ? "heat" : "idle",
         isActive: active,
         primaryVal: `${Math.round(setTemp)}°F`,
         primarySub: !isNaN(outTemp) ? `Out ${Math.round(outTemp)}°` : `${flow.toFixed(1)} GPM`,
@@ -1279,6 +1326,7 @@ class PassableApplianceCard extends LitElement {
           ? `Flowing ${flow.toFixed(1)} GPM • ${Math.round(modPct)}%`
           : `Last Recirc ${formatRelativeTime(this._getEntity(u.recirc_last_run).state)}`,
         chips: [
+          ...(outageChip ? [outageChip] : []),
           ...(hasErr ? [{ label: `Code ${errCode}`, cls: "danger" }] : []),
           ...(isRecirc ? [{ label: "Recirc Active", cls: "info" }] : []),
           ...(modPct > 0 ? [{ label: `Burner ${Math.round(modPct)}%`, cls: "heat" }] : []),
@@ -1302,7 +1350,7 @@ class PassableApplianceCard extends LitElement {
     return {
       u,
       span,
-      tone: fault ? "danger" : isOpen ? "active" : "idle",
+      tone: fault || outageChip?.cls === "danger" ? "danger" : isOpen ? "active" : "idle",
       isActive: isOpen,
       primaryVal: isOpen ? "Open" : "Closed",
       primarySub: mode && mode !== "unavailable" ? formatTitleCase(mode) : "Auto",
@@ -1312,6 +1360,7 @@ class PassableApplianceCard extends LitElement {
         ? `Last: ${formatShortDate(histObj.state)}${lastMin ? ` · ${lastMin}` : ""}${lastGal ? ` · ${lastGal}` : ""}`
         : "Standby",
       chips: [
+        ...(outageChip ? [outageChip] : []),
         ...(fault ? [{ label: "Fault", cls: "danger" }] : []),
         ...(isOpen ? [{ label: "Watering", cls: "info" }] : []),
         ...(rainDelay ? [{ label: "Rain Delay", cls: "warning" }] : []),

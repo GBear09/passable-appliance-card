@@ -5,6 +5,11 @@ All notable changes to **Passable Appliance Card** will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9.0] - 2026-12-31
+
+### Added
+- **Grid Outage & SPAN Breaker Shed Alert Chips**: Automatically watches `binary_sensor.power_grid_status` (configurable via `grid_status_entity`) and derives sibling `switch.span_panel_<slug>_breaker` switches from matched power/current sensors, showing `Outage · Breaker Shed` (`danger`) when shed during an outage or `Outage · Auto-Start Paused` (`warning`) for laundry remote-start states.
+
 ## [2.8.3] - 2026-12-21
 
 ### Changed
